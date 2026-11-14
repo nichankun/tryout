@@ -13,13 +13,25 @@ import { db } from "@/db";
 import { adminAuditLogs, questions, tryoutAttempts, tryoutPackages } from "@/db/database/schema";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, inArray } from "drizzle-orm";
 import { createAdminAuditEntry } from "@/lib/security/admin-audit";
+import {
+  cleanupRemovedQuestionImages,
+  collectQuestionImageUrls,
+  deleteUnusedQuestionImages,
+} from "@/lib/question-image-cleanup";
+import { parseQuestionImageUrl } from "@/lib/question-image-storage";
+import {
+  QUESTION_CATEGORIES,
+  QUESTION_SUBCATEGORY_VALUES,
+  isQuestionSubcategoryForCategory,
+  type QuestionCategory,
+  type QuestionSubcategory,
+} from "@/lib/constants/question-categories";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI UMUM
 // ==========================================
-const KATEGORI_SOAL  = ["TWK", "TIU", "TKP"] as const;
 const OPSI_PILIHAN   = ["A", "B", "C", "D", "E"] as const;
 
 const ERROR_MESSAGES = {
@@ -29,6 +41,7 @@ const ERROR_MESSAGES = {
   internalError: "Terjadi kegagalan sistem pada server database.",
   emptyImport:   "File JSON kosong, tidak ada soal untuk di-import.",
   invalidImage:  "Gambar harus diunggah ke paket yang sama dengan soal.",
+  imageDeleteFailed: "Gambar belum dapat dihapus dari storage. Pastikan access key memiliki izin DeleteObject.",
   packageNotFound: "Paket tidak ditemukan.",
   activeAttempts: "Soal tidak dapat dihapus saat ada peserta yang masih mengerjakan paket ini.",
 } as const;
@@ -66,7 +79,8 @@ const PilihanSchema = z.array(
 
 // 2. Skema dasar (dipakai oleh Create, Update, dan Bulk)
 const BaseQuestionSchema = z.object({
-  kategori:    z.enum(KATEGORI_SOAL),
+  kategori:    z.enum(QUESTION_CATEGORIES),
+  subkategori: z.enum(QUESTION_SUBCATEGORY_VALUES).nullable().optional(),
   pertanyaan:  z.string().min(10, "Pertanyaan terlalu singkat"),
   imageUrl:    ImageUrlSchema,
   imageAlt:    z.string().trim().max(300).nullable().optional(),
@@ -74,17 +88,32 @@ const BaseQuestionSchema = z.object({
   pembahasan:  z.string().min(10, "Pembahasan terlalu singkat"),
 });
 
+function validateQuestionSubcategory(
+  question: { kategori: QuestionCategory; subkategori?: QuestionSubcategory | null },
+  context: z.RefinementCtx,
+) {
+  if (question.subkategori && !isQuestionSubcategoryForCategory(question.kategori, question.subkategori)) {
+    context.addIssue({
+      code: "custom",
+      path: ["subkategori"],
+      message: "Subkategori harus sesuai dengan kategori utama.",
+    });
+  }
+}
+
 // 3. Turunan untuk kebutuhan spesifik
 const CreateQuestionSchema = BaseQuestionSchema.extend({
   packageId: z.number().int().positive(),
-});
+  subkategori: z.enum(QUESTION_SUBCATEGORY_VALUES),
+}).superRefine(validateQuestionSubcategory);
 
 const UpdateQuestionSchema = BaseQuestionSchema.extend({
   id:        z.number().int().positive(),
   packageId: z.number().int().positive(),
-});
+  subkategori: z.enum(QUESTION_SUBCATEGORY_VALUES),
+}).superRefine(validateQuestionSubcategory);
 
-const BulkQuestionsSchema = z.array(BaseQuestionSchema);
+const BulkQuestionsSchema = z.array(BaseQuestionSchema.superRefine(validateQuestionSubcategory));
 
 export type CreateQuestionInput = z.infer<typeof CreateQuestionSchema>;
 export type UpdateQuestionInput = z.infer<typeof UpdateQuestionSchema>;
@@ -112,6 +141,7 @@ function imagesBelongToPackage(packageId: number, question: BaseValidated) {
 function normalizeQuestionPayload(q: BaseValidated) {
   return {
     kategori:      q.kategori,
+    subkategori:   q.subkategori ?? null,
     pertanyaan:    q.pertanyaan,
     imageUrl:      q.imageUrl ?? null,
     imageAlt:      q.imageAlt ?? null,
@@ -253,11 +283,19 @@ export async function updateQuestionAction(input: UpdateQuestionInput) {
 
     const { id, packageId, ...baseData } = parsed.data;
 
-    await db.transaction(async (tx) => {
+    const previousImageUrls = await db.transaction(async (tx) => {
+      const [previousQuestion] = await tx
+        .select({ imageUrl: questions.imageUrl, pilihan: questions.pilihan })
+        .from(questions)
+        .where(and(eq(questions.id, id), eq(questions.packageId, packageId)))
+        .limit(1);
+
+      if (!previousQuestion) return [];
+
       const [updatedQuestion] = await tx
         .update(questions)
         .set(normalizeQuestionPayload(baseData))
-        .where(eq(questions.id, id))
+        .where(and(eq(questions.id, id), eq(questions.packageId, packageId)))
         .returning({ id: questions.id });
 
       if (updatedQuestion) {
@@ -268,9 +306,40 @@ export async function updateQuestionAction(input: UpdateQuestionInput) {
           metadata: { packageId, category: parsed.data.kategori },
         }));
       }
+
+      return collectQuestionImageUrls([previousQuestion]);
     });
 
+    const warning = await cleanupRemovedQuestionImages(previousImageUrls);
     revalidatePath(`/admin/packages/${packageId}`);
+    return { success: true as const, ...(warning ? { warning } : {}) };
+  } catch (error: unknown) {
+    return handleActionError(error);
+  }
+}
+
+export async function deleteUnreferencedQuestionImageAction(packageId: number, imageUrl: string) {
+  try {
+    await requireAdminAccess();
+
+    const parsedPackageId = z.number().int().positive().safeParse(packageId);
+    const parsedImageUrl = ImageUrlSchema.safeParse(imageUrl);
+    const location = parseQuestionImageUrl(imageUrl);
+
+    if (
+      !parsedPackageId.success ||
+      !parsedImageUrl.success ||
+      !location ||
+      location.packageId !== parsedPackageId.data
+    ) {
+      return { success: false as const, error: ERROR_MESSAGES.invalidImage };
+    }
+
+    const result = await deleteUnusedQuestionImages([imageUrl]);
+    if (result.failedCount > 0) {
+      return { success: false as const, error: ERROR_MESSAGES.imageDeleteFailed };
+    }
+
     return { success: true as const };
   } catch (error: unknown) {
     return handleActionError(error);
@@ -283,24 +352,151 @@ export async function updateQuestionAction(input: UpdateQuestionInput) {
 export async function deleteQuestionAction(questionId: number, packageId: number) {
   try {
     const actor = await requireAdminAccess();
-    await db.transaction(async (tx) => {
+    const parsed = z.object({
+      questionId: z.number().int().positive(),
+      packageId: z.number().int().positive(),
+    }).safeParse({ questionId, packageId });
+    if (!parsed.success) {
+      return { success: false as const, error: ERROR_MESSAGES.invalidFormat };
+    }
+
+    const result = await db.transaction(async (tx) => {
+      const [activeAttempt] = await tx
+        .select({ id: tryoutAttempts.id })
+        .from(tryoutAttempts)
+        .where(and(
+          eq(tryoutAttempts.packageId, parsed.data.packageId),
+          eq(tryoutAttempts.status, "in_progress"),
+          gt(tryoutAttempts.expiresAt, new Date()),
+        ))
+        .limit(1);
+
+      if (activeAttempt) return { status: "active" as const, imageUrls: [] as string[] };
+
       const [deletedQuestion] = await tx
         .delete(questions)
-        .where(eq(questions.id, questionId))
-        .returning({ id: questions.id });
+        .where(and(eq(questions.id, parsed.data.questionId), eq(questions.packageId, parsed.data.packageId)))
+        .returning({ id: questions.id, imageUrl: questions.imageUrl, pilihan: questions.pilihan });
 
       if (deletedQuestion) {
         await tx.insert(adminAuditLogs).values(createAdminAuditEntry(actor, {
           action: "question.deleted",
           targetType: "question",
-          targetId: String(questionId),
-          metadata: { packageId },
+          targetId: String(parsed.data.questionId),
+          metadata: { packageId: parsed.data.packageId },
         }));
       }
+
+      return {
+        status: deletedQuestion ? "success" as const : "missing" as const,
+        imageUrls: collectQuestionImageUrls(deletedQuestion ? [deletedQuestion] : []),
+      };
     });
-    revalidatePath(`/admin/packages/${packageId}`);
-    return { success: true as const };
+
+    if (result.status === "active") {
+      return { success: false as const, error: ERROR_MESSAGES.activeAttempts };
+    }
+    if (result.status === "missing") {
+      return { success: false as const, error: "Soal tidak ditemukan di paket ini. Muat ulang halaman lalu coba lagi." };
+    }
+
+    const warning = await cleanupRemovedQuestionImages(result.imageUrls);
+    revalidatePath(`/admin/packages/${parsed.data.packageId}`);
+    return { success: true as const, ...(warning ? { warning } : {}) };
   } catch (error: unknown) {
+    return handleActionError(error);
+  }
+}
+
+export async function deleteSelectedQuestionsAction(packageId: number, questionIds: number[]) {
+  try {
+    const actor = await requireAdminAccess();
+    const parsed = z.object({
+      packageId: z.number().int().positive(),
+      questionIds: z.array(z.number().int().positive()).min(1).max(1000)
+        .refine((ids) => new Set(ids).size === ids.length),
+    }).safeParse({ packageId, questionIds });
+    if (!parsed.success) {
+      return { success: false as const, error: ERROR_MESSAGES.invalidFormat };
+    }
+
+    const result = await db.transaction(async (tx) => {
+      const [targetPackage] = await tx
+        .select({ id: tryoutPackages.id })
+        .from(tryoutPackages)
+        .where(eq(tryoutPackages.id, parsed.data.packageId))
+        .limit(1);
+      if (!targetPackage) return { status: "package-missing" as const, imageUrls: [] as string[] };
+
+      const [activeAttempt] = await tx
+        .select({ id: tryoutAttempts.id })
+        .from(tryoutAttempts)
+        .where(and(
+          eq(tryoutAttempts.packageId, parsed.data.packageId),
+          eq(tryoutAttempts.status, "in_progress"),
+          gt(tryoutAttempts.expiresAt, new Date()),
+        ))
+        .limit(1);
+      if (activeAttempt) return { status: "active" as const, imageUrls: [] as string[] };
+
+      const existingQuestions = await tx
+        .select({ id: questions.id })
+        .from(questions)
+        .where(and(
+          eq(questions.packageId, parsed.data.packageId),
+          inArray(questions.id, parsed.data.questionIds),
+        ));
+      if (existingQuestions.length !== parsed.data.questionIds.length) {
+        return { status: "questions-missing" as const, imageUrls: [] as string[] };
+      }
+
+      const deletedQuestions = await tx
+        .delete(questions)
+        .where(and(
+          eq(questions.packageId, parsed.data.packageId),
+          inArray(questions.id, parsed.data.questionIds),
+        ))
+        .returning({ id: questions.id, imageUrl: questions.imageUrl, pilihan: questions.pilihan });
+
+      if (deletedQuestions.length !== parsed.data.questionIds.length) {
+        throw new Error("QUESTION_SELECTION_CHANGED");
+      }
+
+      await tx.insert(adminAuditLogs).values(createAdminAuditEntry(actor, {
+        action: "questions.selected_deleted",
+        targetType: "package",
+        targetId: String(parsed.data.packageId),
+        metadata: { packageId: parsed.data.packageId, count: deletedQuestions.length },
+      }));
+
+      return {
+        status: "success" as const,
+        deletedCount: deletedQuestions.length,
+        imageUrls: collectQuestionImageUrls(deletedQuestions),
+      };
+    });
+
+    if (result.status === "package-missing") {
+      return { success: false as const, error: ERROR_MESSAGES.packageNotFound };
+    }
+    if (result.status === "active") {
+      return { success: false as const, error: ERROR_MESSAGES.activeAttempts };
+    }
+    if (result.status === "questions-missing") {
+      return { success: false as const, error: "Sebagian soal sudah tidak tersedia. Muat ulang halaman dan pilih kembali." };
+    }
+
+    const warning = await cleanupRemovedQuestionImages(result.imageUrls);
+    revalidatePath(`/admin/packages/${parsed.data.packageId}`);
+    return {
+      success: true as const,
+      deletedCount: result.deletedCount,
+      ...(warning ? { warning } : {}),
+    };
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "QUESTION_SELECTION_CHANGED") {
+      return { success: false as const, error: "Daftar soal berubah saat diproses. Muat ulang halaman lalu coba lagi." };
+    }
     return handleActionError(error);
   }
 }
@@ -345,7 +541,7 @@ export async function deleteAllPackageQuestionsAction(packageId: number) {
       const deletedQuestions = await tx
         .delete(questions)
         .where(eq(questions.packageId, parsedPackageId.data))
-        .returning({ id: questions.id });
+        .returning({ id: questions.id, imageUrl: questions.imageUrl, pilihan: questions.pilihan });
 
       if (deletedQuestions.length > 0) {
         await tx.insert(adminAuditLogs).values(createAdminAuditEntry(actor, {
@@ -360,7 +556,11 @@ export async function deleteAllPackageQuestionsAction(packageId: number) {
         }));
       }
 
-      return { status: "success" as const, deletedCount: deletedQuestions.length };
+      return {
+        status: "success" as const,
+        deletedCount: deletedQuestions.length,
+        imageUrls: collectQuestionImageUrls(deletedQuestions),
+      };
     });
 
     if (result.status === "missing") {
@@ -371,9 +571,10 @@ export async function deleteAllPackageQuestionsAction(packageId: number) {
       return { success: false as const, error: ERROR_MESSAGES.activeAttempts };
     }
 
+    const warning = await cleanupRemovedQuestionImages(result.imageUrls);
     revalidatePath(`/admin/packages/${parsedPackageId.data}`);
     revalidatePath("/admin/packages");
-    return { success: true as const, deletedCount: result.deletedCount };
+    return { success: true as const, deletedCount: result.deletedCount, ...(warning ? { warning } : {}) };
   } catch (error: unknown) {
     return handleActionError(error);
   }

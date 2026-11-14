@@ -200,6 +200,7 @@ export default function ImportQuestionsPage() {
 {`[
   {
     "kategori": "TWK",
+    "subkategori": "Pilar Negara",
     "pertanyaan": "Lambang Negara Indonesia adalah...",
     "imageUrl": null,
     "imageAlt": null,

@@ -1,16 +1,24 @@
-import { asc, count, desc, eq } from "drizzle-orm";
+import { asc, count, desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db";
 import { questions, tryoutHistories, tryoutPackages, userAccess } from "@/db/database/schema";
 import { TIMER_CONFIG } from "@/types/tryout";
 
 export async function getDashboardTryoutData(userId: string) {
-  const [accessList, packages, questionCounts] = await Promise.all([
-    db.query.userAccess.findMany({
-      where: eq(userAccess.userId, userId),
-      columns: { packageId: true },
-    }),
+  const accessList = await db.query.userAccess.findMany({
+    where: eq(userAccess.userId, userId),
+    columns: { packageId: true },
+  });
+  const unlockedIds = new Set(accessList.map((access) => access.packageId));
+  const packageVisibility = unlockedIds.size > 0
+    ? or(
+        eq(tryoutPackages.isActive, true),
+        inArray(tryoutPackages.id, [...unlockedIds]),
+      )
+    : eq(tryoutPackages.isActive, true);
+
+  const [packages, questionCounts] = await Promise.all([
     db.query.tryoutPackages.findMany({
-      where: eq(tryoutPackages.isActive, true),
+      where: packageVisibility,
       orderBy: [asc(tryoutPackages.id)],
       columns: { id: true, title: true, price: true },
       with: {
@@ -36,7 +44,6 @@ export async function getDashboardTryoutData(userId: string) {
       .groupBy(questions.packageId),
   ]);
 
-  const unlockedIds = new Set(accessList.map((access) => access.packageId));
   const questionCountByPackage = new Map(questionCounts.map((item) => [item.packageId, item.total]));
   const durationMinutes = Math.round(TIMER_CONFIG.durationSeconds / 60);
   const volumes = packages

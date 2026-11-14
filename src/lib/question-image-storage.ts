@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
 const LOCAL_UPLOADS_DIR = path.join(process.cwd(), ".local-uploads", "question-images");
@@ -25,6 +25,13 @@ const IMAGE_TYPES = {
   jpeg: { contentType: "image/jpeg", extension: "jpg" },
   webp: { contentType: "image/webp", extension: "webp" },
 } as const;
+
+const QUESTION_IMAGE_URL_PATTERN = /^\/api\/question-images\/(\d+)\/([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:png|jpg|webp))$/i;
+
+export interface QuestionImageLocation {
+  packageId: number;
+  filename: string;
+}
 
 type ImageType = (typeof IMAGE_TYPES)[keyof typeof IMAGE_TYPES];
 
@@ -111,6 +118,41 @@ function getS3Client(config: ReturnType<typeof getS3Config>) {
 
 function localFilePath(packageId: number, filename: string) {
   return path.join(LOCAL_UPLOADS_DIR, String(packageId), filename);
+}
+
+export function parseQuestionImageUrl(imageUrl: string): QuestionImageLocation | null {
+  const match = QUESTION_IMAGE_URL_PATTERN.exec(imageUrl);
+  if (!match) return null;
+
+  const packageId = Number(match[1]);
+  if (!Number.isSafeInteger(packageId) || packageId < 1) return null;
+
+  return { packageId, filename: match[2] };
+}
+
+export async function deleteQuestionImage(location: QuestionImageLocation) {
+  if (
+    !Number.isSafeInteger(location.packageId) ||
+    location.packageId < 1 ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:png|jpg|webp)$/i.test(location.filename)
+  ) {
+    throw new InvalidQuestionImageError("Alamat gambar tidak valid.");
+  }
+
+  if (usesLocalStorage()) {
+    try {
+      await unlink(localFilePath(location.packageId, location.filename));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    return;
+  }
+
+  const config = getS3Config();
+  await getS3Client(config).send(new DeleteObjectCommand({
+    Bucket: config.bucket,
+    Key: `question-images/${location.packageId}/${location.filename}`,
+  }));
 }
 
 export async function storeQuestionImage(packageId: number, file: File) {

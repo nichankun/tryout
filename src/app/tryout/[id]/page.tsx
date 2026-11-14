@@ -10,6 +10,7 @@ import { auth } from "@/auth";
 import { db } from "@/db";
 import { questions, tryoutPackages, userAccess } from "@/db/database/schema";
 import TryoutClient from "./tryout-client";
+import type { QuestionSubcategory } from "@/lib/constants/question-categories";
 
 // ==========================================
 // TYPES & CONFIG
@@ -21,6 +22,7 @@ interface TryoutPageProps {
 type SanitizedQuestion = {
   id: number;
   kategori: "TWK" | "TIU" | "TKP";
+  subkategori: QuestionSubcategory | null;
   pertanyaan: string;
   imageUrl: string | null;
   imageAlt: string | null;
@@ -72,6 +74,7 @@ export default async function TryoutPage({ params }: TryoutPageProps) {
       columns: {
         id: true,
         kategori: true,
+        subkategori: true,
         pertanyaan: true,
         imageUrl: true,
         imageAlt: true,
@@ -90,6 +93,7 @@ export default async function TryoutPage({ params }: TryoutPageProps) {
 const formattedQuestions: SanitizedQuestion[] = rawQuestions.map((q) => ({
   id: q.id,
   kategori: q.kategori as "TWK" | "TIU" | "TKP",
+  subkategori: q.subkategori,
   pertanyaan: q.pertanyaan,
   imageUrl: q.imageUrl,
   imageAlt: q.imageAlt,

@@ -5,6 +5,8 @@
  * Soal bergambar menggunakan aset yang diunggah admin.
  */
 
+import type { QuestionCategory, QuestionSubcategory } from "@/lib/constants/question-categories";
+
 // ==========================================
 // KONSTANTA KONFIGURASI TIMER
 // ==========================================
@@ -43,7 +45,7 @@ export const TEXT_CONTENT = {
 // ==========================================
 // TIPE ENUM
 // ==========================================
-export type SubTest      = "TWK" | "TIU" | "TKP";
+export type SubTest      = QuestionCategory;
 export type AnswerStatus = "answered" | "flagged" | "unanswered";
 
 // ==========================================
@@ -64,6 +66,7 @@ export interface QuestionChoice {
 export interface Question {
   id:         number;
   kategori:   SubTest;
+  subkategori: QuestionSubcategory | null;
   pertanyaan: string;
 
   imageUrl: string | null;

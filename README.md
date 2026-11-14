@@ -52,7 +52,7 @@ Untuk production, buat backup database dan tinjau migration sebelum menerapkanny
 | `QUESTION_IMAGE_S3_BUCKET` | Nama bucket privat untuk gambar soal |
 | `QUESTION_IMAGE_S3_ACCESS_KEY_ID`, `QUESTION_IMAGE_S3_SECRET_ACCESS_KEY` | Kredensial server untuk mengunggah dan membaca gambar |
 
-Saat development lokal, gambar otomatis disimpan di `.local-uploads/`. Di production, siapkan bucket S3-compatible privat dan isi semua variabel S3 di atas. File peserta disajikan lewat route aplikasi yang memeriksa login dan akses paket; jangan jadikan bucket publik. Gunakan endpoint publik hanya melalui route aplikasi, jangan menyimpan kredensial storage di browser. Batasi kredensial storage ke operasi baca/tulis pada prefix `question-images/`. Upload menerima PNG, JPG, dan WebP yang tervalidasi dengan batas 4 MB per gambar.
+Saat development lokal, gambar otomatis disimpan di `.local-uploads/`. Di production, siapkan bucket S3-compatible privat dan isi semua variabel S3 di atas. File peserta disajikan lewat route aplikasi yang memeriksa login dan akses paket; jangan jadikan bucket publik. Gunakan endpoint publik hanya melalui route aplikasi, jangan menyimpan kredensial storage di browser. Batasi kredensial storage ke operasi baca, tulis, dan hapus pada prefix `question-images/`. Upload menerima PNG, JPG, dan WebP yang tervalidasi dengan batas 4 MB per gambar. Menghapus atau mengganti gambar di admin akan menghapus file lama setelah perubahan disimpan, selama gambar itu tidak dipakai oleh soal lain.
 
 ## Menyiapkan akses admin dan konten
 

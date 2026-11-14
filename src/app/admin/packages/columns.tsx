@@ -4,6 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PackageActionsMenu } from "@/components/admin/package-actions-menu";
 
 export type PackageRow = {
   id: number;
@@ -61,5 +62,19 @@ export const columns: ColumnDef<PackageRow>[] = [
         </div>
       );
     },
+  },
+  {
+    id: "actions",
+    header: () => <div className="text-right">Aksi</div>,
+    cell: ({ row }) => (
+      <div className="flex flex-wrap justify-end gap-2" onClick={(event) => event.stopPropagation()}>
+        <PackageActionsMenu
+          packageId={row.original.id}
+          packageTitle={row.original.title}
+          questionCount={row.original.totalQuestions}
+          isActive={Boolean(row.original.isActive)}
+        />
+      </div>
+    ),
   },
 ];

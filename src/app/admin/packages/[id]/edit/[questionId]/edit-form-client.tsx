@@ -13,9 +13,18 @@ import { updateQuestionAction } from "@/lib/actions/questions";
 import { ArrowLeft, Save, AlertCircle, CheckCircle2, Loader2, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { QuestionImageUpload } from "@/components/admin/question-image-upload";
+import {
+  QUESTION_CATEGORIES,
+  QUESTION_SUBCATEGORIES,
+  QUESTION_SUBCATEGORY_VALUES,
+  isQuestionSubcategoryForCategory,
+} from "@/lib/constants/question-categories";
 
 const FormQuestionSchema = z.object({
-  kategori: z.enum(["TWK", "TIU", "TKP"]),
+  kategori: z.enum(QUESTION_CATEGORIES),
+  subkategori: z.enum([...QUESTION_SUBCATEGORY_VALUES, ""] as const, {
+    errorMap: () => ({ message: "Silakan pilih subkategori soal" }),
+  }),
   pertanyaan: z.string().min(10, "Pertanyaan minimal berisi 10 karakter"),
   pembahasan: z.string().min(10, "Pembahasan jawaban minimal berisi 10 karakter"),
   imageUrl: z.string().nullable().optional(),
@@ -39,6 +48,14 @@ const FormQuestionSchema = z.object({
       }
     });
   }),
+}).superRefine((question, context) => {
+  if (!isQuestionSubcategoryForCategory(question.kategori, question.subkategori)) {
+    context.addIssue({
+      code: "custom",
+      path: ["subkategori"],
+      message: "Pilih subkategori yang sesuai dengan kategori utama.",
+    });
+  }
 });
 
 type FormValues = z.infer<typeof FormQuestionSchema>;
@@ -55,12 +72,13 @@ export default function EditQuestionFormClient({ initialData }: EditFormProps) {
   const router = useRouter();
   const [isPending, setIsPending] = React.useTransition();
   const [pendingUploads, setPendingUploads] = React.useState(0);
-  const [status, setStatus] = React.useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [status, setStatus] = React.useState<{ type: "success" | "warning" | "error"; text: string } | null>(null);
 
   const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(FormQuestionSchema),
     defaultValues: {
       kategori: initialData.kategori,
+      subkategori: initialData.subkategori,
       pertanyaan: initialData.pertanyaan,
       imageUrl: initialData.imageUrl,
       imageAlt: initialData.imageAlt,
@@ -72,10 +90,18 @@ export default function EditQuestionFormClient({ initialData }: EditFormProps) {
   const { fields } = useFieldArray({ control, name: "pilihan" });
   const imageUrl = useWatch({ control, name: "imageUrl" });
   const imageAlt = useWatch({ control, name: "imageAlt" });
+  const selectedCategory = useWatch({ control, name: "kategori" });
   const watchedChoices = useWatch({ control, name: "pilihan" });
 
   const onSubmit = (values: FormValues) => {
     setStatus(null);
+    const subkategori = values.subkategori;
+
+    if (!isQuestionSubcategoryForCategory(values.kategori, subkategori)) {
+      setStatus({ type: "error", text: "Pilih subkategori yang sesuai dengan kategori utama." });
+      return;
+    }
+
     setIsPending(async () => {
       const result = await updateQuestionAction({
         id: initialData.id,
@@ -83,6 +109,7 @@ export default function EditQuestionFormClient({ initialData }: EditFormProps) {
         imageUrl: values.imageUrl || null,
         imageAlt: values.imageAlt?.trim() || null,
         ...values,
+        subkategori,
         pilihan: values.pilihan.map((choice) => ({
           ...choice,
           teks: choice.teks?.trim() || "",
@@ -96,8 +123,13 @@ export default function EditQuestionFormClient({ initialData }: EditFormProps) {
         return;
       }
 
+      if (result.warning) {
+        setStatus({ type: "warning", text: result.warning });
+        return;
+      }
+
       setStatus({ type: "success", text: "Perubahan butir soal berhasil disimpan!" });
-      
+
       setTimeout(() => {
         router.push(`/admin/packages/${initialData.packageId}`);
       }, 1000);
@@ -117,8 +149,8 @@ export default function EditQuestionFormClient({ initialData }: EditFormProps) {
       </div>
 
       {status && (
-        <div className={`p-4 rounded-xl border flex items-start gap-3 ${status.type === "success" ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400" : "bg-destructive/10 border-destructive/20 text-destructive"}`}>
-          {status.type === "success" ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
+        <div className={`p-4 rounded-xl border flex items-start gap-3 ${status.type === "success" ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400" : status.type === "warning" ? "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-300" : "bg-destructive/10 border-destructive/20 text-destructive"}`}>
+          {status.type === "success" ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : status.type === "warning" ? <TriangleAlert className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
           <span className="text-sm font-medium">{status.text}</span>
         </div>
       )}
@@ -136,11 +168,30 @@ export default function EditQuestionFormClient({ initialData }: EditFormProps) {
         <div className="bg-card border border-border rounded-xl p-5 space-y-4 shadow-sm">
           <div className="space-y-2">
             <label className="text-sm font-semibold">Kategori Soal SKD</label>
-            <select {...register("kategori")} className="w-full h-10 px-3 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
+            <select
+              {...register("kategori", {
+                onChange: () => setValue("subkategori", "", { shouldDirty: true, shouldValidate: true }),
+              })}
+              className="w-full h-10 px-3 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+            >
               <option value="TWK">Tes Wawasan Kebangsaan (TWK)</option>
               <option value="TIU">Tes Inteligensia Umum (TIU)</option>
               <option value="TKP">Tes Karakteristik Pribadi (TKP)</option>
             </select>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-semibold">Subkategori</label>
+            <select
+              {...register("subkategori")}
+              className="w-full h-10 px-3 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+            >
+              <option value="">Pilih subkategori</option>
+              {QUESTION_SUBCATEGORIES[selectedCategory].map((subcategory) => (
+                <option key={subcategory} value={subcategory}>{subcategory}</option>
+              ))}
+            </select>
+            {errors.subkategori && <p className="text-xs text-destructive font-medium">{errors.subkategori.message}</p>}
           </div>
 
           <div className="space-y-2">

@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { ImagePlus, LoaderCircle, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { deleteUnreferencedQuestionImageAction } from "@/lib/actions/questions";
 
 interface QuestionImageUploadProps {
   packageId: number;
@@ -39,6 +40,7 @@ export function QuestionImageUpload({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [localPreview, setLocalPreview] = React.useState<string | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
+  const [isRemoving, setIsRemoving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const preview = localPreview ?? value ?? null;
 
@@ -93,9 +95,27 @@ export function QuestionImageUpload({
 
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    if (isUploading) return;
+    if (isUploading || isRemoving) return;
     const file = event.dataTransfer.files[0];
     if (file) void upload(file);
+  };
+
+  const remove = async () => {
+    if (!value || isRemoving) return;
+
+    setError(null);
+    setIsRemoving(true);
+    onUploadingChange?.(true);
+    try {
+      const result = await deleteUnreferencedQuestionImageAction(packageId, value);
+      if (!result.success) throw new Error(result.error ?? "Gambar gagal dihapus. Coba lagi.");
+      onChange(null);
+    } catch (removeError) {
+      setError(removeError instanceof Error ? removeError.message : "Gambar gagal dihapus. Coba lagi.");
+    } finally {
+      setIsRemoving(false);
+      onUploadingChange?.(false);
+    }
   };
 
   return (
@@ -140,7 +160,7 @@ export function QuestionImageUpload({
             accept="image/png,image/jpeg,image/webp"
             className="sr-only"
             aria-label={`Unggah ${label.toLowerCase()}`}
-            disabled={isUploading}
+            disabled={isUploading || isRemoving}
             onChange={(event) => {
               const file = event.currentTarget.files?.[0];
               if (file) void upload(file);
@@ -150,16 +170,16 @@ export function QuestionImageUpload({
             type="button"
             size="sm"
             variant="outline"
-            disabled={isUploading}
+            disabled={isUploading || isRemoving}
             onClick={() => inputRef.current?.click()}
           >
             {isUploading ? <LoaderCircle className="animate-spin" aria-hidden /> : <Upload aria-hidden />}
             {value ? "Ganti gambar" : "Pilih gambar"}
           </Button>
           {value && !isUploading && (
-            <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}>
-              <Trash2 aria-hidden />
-              Hapus
+            <Button type="button" size="sm" variant="ghost" disabled={isRemoving} onClick={() => void remove()}>
+              {isRemoving ? <LoaderCircle className="animate-spin" aria-hidden /> : <Trash2 aria-hidden />}
+              {isRemoving ? "Menghapus…" : "Hapus"}
             </Button>
           )}
         </div>

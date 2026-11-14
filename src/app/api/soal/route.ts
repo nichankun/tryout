@@ -80,6 +80,7 @@ export async function GET(request: Request) {
         columns: {
           id: true,
           kategori: true,
+          subkategori: true,
           pertanyaan: true,
           imageUrl: true,
           imageAlt: true,
@@ -105,6 +106,7 @@ export async function GET(request: Request) {
       return {
         id: soal.id,
         kategori: soal.kategori,
+        subkategori: soal.subkategori,
         pertanyaan: soal.pertanyaan,
         imageUrl: soal.imageUrl,
         imageAlt: soal.imageAlt,

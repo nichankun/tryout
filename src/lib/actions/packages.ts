@@ -10,11 +10,20 @@
 
 import { requireAdminAccess } from "@/lib/authz";
 import { db } from "@/db";
-import { adminAuditLogs, tryoutPackages } from "@/db/database/schema";
+import {
+  adminAuditLogs,
+  orders,
+  questions,
+  tryoutAttempts,
+  tryoutHistories,
+  tryoutPackages,
+  userAccess,
+} from "@/db/database/schema";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { createAdminAuditEntry } from "@/lib/security/admin-audit";
+import { cleanupRemovedQuestionImages, collectQuestionImageUrls } from "@/lib/question-image-cleanup";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI UMUM
@@ -24,6 +33,10 @@ const ERROR_MESSAGES = {
   forbidden:     "Akses ditolak. Otorisasi Admin diperlukan.",
   invalidFormat: "Format data paket tidak valid.",
   internalError: "Terjadi kegagalan sistem pada server database.",
+  packageNotFound: "Paket tidak ditemukan.",
+  packageHasReferences: "Paket tidak dapat dihapus karena memiliki transaksi, akses pembelian, riwayat ujian, atau sesi pengerjaan.",
+  activePackageHasReferences: "Paket tidak dapat dihapus karena memiliki transaksi, akses pembelian, riwayat ujian, atau sesi pengerjaan. Nonaktifkan paket melalui menu titik tiga jika ingin menghentikan penjualan.",
+  inactivePackageHasReferences: "Paket ini sudah nonaktif, tetapi tidak dapat dihapus karena masih memiliki transaksi, akses pembelian, riwayat ujian, atau sesi pengerjaan.",
 } as const;
 
 // ==========================================
@@ -152,34 +165,158 @@ export async function updatePackageAction(input: UpdatePackageInput) {
   }
 }
 
+export async function setPackageActiveAction(packageId: number, isActive: boolean) {
+  try {
+    const actor = await requireAdminAccess();
+    const parsed = z.object({
+      packageId: z.number().int().positive(),
+      isActive: z.boolean(),
+    }).safeParse({ packageId, isActive });
+    if (!parsed.success) {
+      return { success: false as const, error: ERROR_MESSAGES.invalidFormat };
+    }
+
+    const result = await db.transaction(async (tx) => {
+      const [targetPackage] = await tx
+        .select({ id: tryoutPackages.id, isActive: tryoutPackages.isActive })
+        .from(tryoutPackages)
+        .where(eq(tryoutPackages.id, parsed.data.packageId))
+        .limit(1);
+
+      if (!targetPackage) return { status: "missing" as const };
+      if (targetPackage.isActive === parsed.data.isActive) return { status: "unchanged" as const };
+
+      await tx
+        .update(tryoutPackages)
+        .set({ isActive: parsed.data.isActive })
+        .where(eq(tryoutPackages.id, parsed.data.packageId));
+
+      await tx.insert(adminAuditLogs).values(createAdminAuditEntry(actor, {
+        action: parsed.data.isActive ? "package.activated" : "package.deactivated",
+        targetType: "package",
+        targetId: String(parsed.data.packageId),
+        metadata: { isActive: parsed.data.isActive },
+      }));
+
+      return { status: "updated" as const };
+    });
+
+    if (result.status === "missing") {
+      return { success: false as const, error: ERROR_MESSAGES.packageNotFound };
+    }
+
+    if (result.status === "updated") {
+      revalidatePath("/");
+      revalidatePath("/dashboard");
+      revalidatePath("/dashboard/paket");
+      revalidatePath("/admin/packages");
+      revalidatePath(`/admin/packages/${parsed.data.packageId}`);
+      revalidatePath(`/checkout/${parsed.data.packageId}`);
+    }
+
+    return { success: true as const, isActive: parsed.data.isActive };
+  } catch (error: unknown) {
+    return handleActionError(error);
+  }
+}
+
 // ==========================================
 // ACTION 3: DELETE PACKAGE
 // ==========================================
 export async function deletePackageAction(packageId: number) {
   try {
     const actor = await requireAdminAccess();
+    const parsedPackageId = z.number().int().positive().safeParse(packageId);
+    if (!parsedPackageId.success) {
+      return { success: false as const, error: ERROR_MESSAGES.invalidFormat };
+    }
 
-    // Cascade delete otomatis untuk Soal & Histori
-    // karena onDelete: "cascade" sudah diset di schema.ts
-    await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
+      const [targetPackage] = await tx
+        .select({ id: tryoutPackages.id, title: tryoutPackages.title, isActive: tryoutPackages.isActive })
+        .from(tryoutPackages)
+        .where(eq(tryoutPackages.id, parsedPackageId.data))
+        .limit(1);
+
+      if (!targetPackage) return { status: "missing" as const, imageUrls: [] as string[] };
+
+      const [relatedOrder] = await tx
+        .select({ id: orders.id })
+        .from(orders)
+        .where(eq(orders.packageId, parsedPackageId.data))
+        .limit(1);
+      const [relatedAccess] = await tx
+        .select({ id: userAccess.id })
+        .from(userAccess)
+        .where(eq(userAccess.packageId, parsedPackageId.data))
+        .limit(1);
+      const [relatedHistory] = await tx
+        .select({ id: tryoutHistories.id })
+        .from(tryoutHistories)
+        .where(eq(tryoutHistories.packageId, parsedPackageId.data))
+        .limit(1);
+      const [relatedAttempt] = await tx
+        .select({ id: tryoutAttempts.id })
+        .from(tryoutAttempts)
+        .where(eq(tryoutAttempts.packageId, parsedPackageId.data))
+        .limit(1);
+
+      if (relatedOrder || relatedAccess || relatedHistory || relatedAttempt) {
+        return {
+          status: "has-references" as const,
+          isActive: Boolean(targetPackage.isActive),
+          imageUrls: [] as string[],
+        };
+      }
+
+      const packageQuestions = await tx
+        .select({ imageUrl: questions.imageUrl, pilihan: questions.pilihan })
+        .from(questions)
+        .where(eq(questions.packageId, parsedPackageId.data));
+
       const [deletedPackage] = await tx
         .delete(tryoutPackages)
-        .where(eq(tryoutPackages.id, packageId))
+        .where(eq(tryoutPackages.id, parsedPackageId.data))
         .returning({ id: tryoutPackages.id, title: tryoutPackages.title });
 
       if (deletedPackage) {
         await tx.insert(adminAuditLogs).values(createAdminAuditEntry(actor, {
           action: "package.deleted",
           targetType: "package",
-          targetId: String(packageId),
+          targetId: String(parsedPackageId.data),
           metadata: { title: deletedPackage.title },
         }));
       }
+
+      return deletedPackage
+        ? { status: "success" as const, imageUrls: collectQuestionImageUrls(packageQuestions) }
+        : { status: "missing" as const, imageUrls: [] as string[] };
     });
 
+    if (result.status === "missing") {
+      return { success: false as const, error: ERROR_MESSAGES.packageNotFound };
+    }
+    if (result.status === "has-references") {
+      return {
+        success: false as const,
+        error: result.isActive
+          ? ERROR_MESSAGES.activePackageHasReferences
+          : ERROR_MESSAGES.inactivePackageHasReferences,
+      };
+    }
+
+    const warning = await cleanupRemovedQuestionImages(result.imageUrls);
     revalidatePath("/admin/packages");
-    return { success: true as const };
+    return { success: true as const, ...(warning ? { warning } : {}) };
   } catch (error: unknown) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "23503"
+    ) {
+      return { success: false as const, error: ERROR_MESSAGES.packageHasReferences };
+    }
     return handleActionError(error);
   }
 }

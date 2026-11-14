@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 
 const homeTitle = "Tryout SKD CPNS Online";
 const homeDescription =
-  "Persiapkan SKD CPNS dengan latihan TWK, TIU, dan TKP berbatas waktu. Kerjakan simulasi, cek skor, dan pelajari pembahasan soal.";
+  "Simulasi SKD CPNS untuk latihan TWK, TIU, dan TKP, lengkap dengan skor dan pembahasan soal.";
 
 export const metadata = createPublicPageMetadata({
   title: homeTitle,

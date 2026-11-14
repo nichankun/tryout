@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -33,8 +34,12 @@ export function DeleteAllQuestionsButton({
   const [error, setError] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
-  function handleDelete() {
+  function resetDialog() {
     setError(null);
+  }
+
+  function handleDelete() {
+    resetDialog();
     startTransition(async () => {
       const result = await deleteAllPackageQuestionsAction(packageId);
       if (!result.success) {
@@ -43,6 +48,8 @@ export function DeleteAllQuestionsButton({
       }
 
       setOpen(false);
+      if (result.warning) toast.warning(result.warning);
+      else toast.success(`${result.deletedCount.toLocaleString("id-ID")} soal berhasil dihapus.`);
       router.refresh();
     });
   }
@@ -53,7 +60,7 @@ export function DeleteAllQuestionsButton({
       onOpenChange={(nextOpen) => {
         if (isPending) return;
         setOpen(nextOpen);
-        if (!nextOpen) setError(null);
+        if (!nextOpen) resetDialog();
       }}
     >
       <AlertDialogTrigger asChild>
@@ -78,7 +85,8 @@ export function DeleteAllQuestionsButton({
             soal dari <span className="font-semibold text-foreground">“{packageTitle}”</span> akan
             dihapus permanen. Peserta tidak dapat mengerjakan paket sampai soal ditambahkan
             kembali. Jawaban per soal yang tersimpan akan ikut terhapus; skor ringkasan riwayat
-            tetap ada, tetapi pembahasan soal yang dihapus tidak lagi tersedia.
+            tetap ada, tetapi pembahasan soal yang dihapus tidak lagi tersedia. Gambar hanya
+            dihapus dari storage jika tidak digunakan soal lain.
           </AlertDialogDescription>
         </AlertDialogHeader>
 

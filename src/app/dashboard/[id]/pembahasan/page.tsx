@@ -19,6 +19,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 } from "@/components/ui/accordion";
 import { CheckCircle2, XCircle, BookOpen, MinusCircle } from "lucide-react";
+import type { QuestionSubcategory } from "@/lib/constants/question-categories";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI
@@ -137,6 +138,7 @@ export default async function PembahasanPage({ params, searchParams }: Pembahasa
       columns: {
         id: true,
         kategori: true,
+        subkategori: true,
         pertanyaan: true,
         imageUrl: true,
         imageAlt: true,
@@ -166,6 +168,7 @@ export default async function PembahasanPage({ params, searchParams }: Pembahasa
       id: soal.id,
       nomor: i + 1,
       subTest: soal.kategori as SubTest,
+      subkategori: soal.subkategori as QuestionSubcategory | null,
       pertanyaan: soal.pertanyaan,
       imageUrl: soal.imageUrl,
       imageAlt: soal.imageAlt,
@@ -316,6 +319,9 @@ export default async function PembahasanPage({ params, searchParams }: Pembahasa
                           )}
                           <span className="font-semibold text-foreground">
                             Soal Nomor {soal.nomor}
+                          </span>
+                          <span className="text-xs font-medium text-muted-foreground">
+                            {soal.subTest} · {soal.subkategori ?? "Subkategori belum ditentukan"}
                           </span>
                           {/* Mini status badge di kanan */}
                           <span

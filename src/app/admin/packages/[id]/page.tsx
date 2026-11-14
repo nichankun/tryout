@@ -4,10 +4,9 @@
 
 import { db } from "@/db";
 import { tryoutPackages, questions } from "@/db/database/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, asc } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { columns } from "./columns";
-import { DataTable } from "@/components/admin/data-table";
+import { PackageQuestionsTable } from "@/components/admin/package-questions-table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { DeleteAllQuestionsButton } from "@/components/admin/delete-all-questions-button";
@@ -44,6 +43,7 @@ export default async function AdminPackageDetailPage({ params }: AdminPackageDet
     .select({
       id: questions.id,
       kategori: questions.kategori,
+      subkategori: questions.subkategori,
       pertanyaan: questions.pertanyaan,
       pembahasan: questions.pembahasan,
       isFigural: questions.isFigural,
@@ -51,7 +51,7 @@ export default async function AdminPackageDetailPage({ params }: AdminPackageDet
     })
     .from(questions)
     .where(eq(questions.packageId, packageId))
-    .orderBy(desc(questions.id));
+    .orderBy(asc(questions.id));
   const legacyGeneratorCount = questionsData.filter((question) => question.isFigural && !question.imageUrl).length;
 
   return (
@@ -142,11 +142,10 @@ export default async function AdminPackageDetailPage({ params }: AdminPackageDet
           <p className="text-xs text-muted-foreground">Daftar distribusi soal SKD yang tersimpan di dalam database volume ini.</p>
         </div>
 
-        <DataTable 
-          columns={columns} 
-          data={questionsData} 
-          searchKey="pertanyaan" 
-          searchPlaceholder="Cari berdasarkan potongan teks pertanyaan..." 
+        <PackageQuestionsTable
+          packageId={packageId}
+          packageTitle={currentPackage.title}
+          questions={questionsData}
         />
       </div>
 

@@ -13,13 +13,14 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
+import type { QuestionSubcategory } from "@/lib/constants/question-categories";
+import { QUESTION_CATEGORIES } from "@/lib/constants/question-categories";
 
 // ==========================================
 // KONSTANTA ENUM & TYPE DEFINITIONS
 // ==========================================
 export const USER_ROLES = ["USER", "ADMIN"] as const;
 export const ORDER_STATUSES = ["pending", "paid", "failed", "partially_refunded", "refunded", "disputed"] as const;
-export const QUESTION_CATEGORIES = ["TWK", "TIU", "TKP"] as const;
 export const TRYOUT_ATTEMPT_STATUSES = ["in_progress", "expired", "completed"] as const;
 
 // Kolom lama ini dipertahankan agar migration tidak menghapus konfigurasi
@@ -289,6 +290,7 @@ export const questions = pgTable(
     id:         serial("id").primaryKey(),
     packageId:  integer("package_id").notNull().references(() => tryoutPackages.id, { onDelete: "cascade" }), // Cascade agar aman saat hapus paket
     kategori:   text("kategori", { enum: QUESTION_CATEGORIES }).notNull(),
+    subkategori: text("subkategori").$type<QuestionSubcategory>(),
     pertanyaan: text("pertanyaan").notNull(),
     
     imageUrl:    text("image_url"),

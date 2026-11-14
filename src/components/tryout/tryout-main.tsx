@@ -15,10 +15,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
+  Sheet,
   SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
+  SheetTrigger,
   SheetTitle,
 } from "@/components/ui/sheet";
 import {
@@ -35,10 +37,60 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   ChevronLeft, ChevronRight, CheckCircle2,
-  AlertCircle, LayoutGrid, BookOpen, Loader2,
+  AlertCircle, LayoutGrid, BookOpen, Loader2, ZoomIn,
 } from "lucide-react";
 
 import { TEXT_CONTENT, Question, UserAnswer } from "@/types/tryout";
+
+function ImagePreview({
+  src,
+  alt,
+  triggerClassName,
+  children,
+}: {
+  src: string;
+  alt: string;
+  triggerClassName: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Perbesar gambar: ${alt}`}
+          className={triggerClassName}
+        >
+          {children}
+          <span className="absolute top-2 right-2 z-10 rounded-md bg-white/90 p-1 text-primary shadow-sm">
+            <ZoomIn className="size-4" aria-hidden="true" />
+          </span>
+        </button>
+      </SheetTrigger>
+      <SheetContent
+        side="bottom"
+        className="data-[side=bottom]:h-[92dvh] max-h-[92dvh] w-full gap-3 rounded-t-2xl border-purple-200 p-4 sm:p-6"
+      >
+        <SheetHeader className="shrink-0 px-0 pt-1">
+          <SheetTitle>Pratinjau gambar</SheetTitle>
+          <SheetDescription>
+            Gambar diperbesar agar detailnya mudah dilihat.
+          </SheetDescription>
+        </SheetHeader>
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-black/5">
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            unoptimized
+            sizes="(max-width: 768px) 100vw, 90vw"
+            className="object-contain"
+          />
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
 
 // ==========================================
 // PROPS
@@ -313,8 +365,8 @@ export const TryoutMain = React.memo((props: TryoutMainProps) => {
                   {TEXT_CONTENT.questionNumberLabel} {currentIdx + 1}
                 </span>
               </div>
-              <span className="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-primary">
-                {currentQuestion?.kategori}
+              <span className="max-w-[58%] rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-right text-[10px] font-bold text-primary sm:max-w-none sm:whitespace-nowrap sm:text-[11px]">
+                {currentQuestion?.kategori} · {currentQuestion?.subkategori ?? "Subkategori belum ditentukan"}
               </span>
             </CardHeader>
 
@@ -325,16 +377,21 @@ export const TryoutMain = React.memo((props: TryoutMainProps) => {
               </p>
 
               {currentQuestion.imageUrl && (
-                <div className="relative aspect-[16/9] w-full max-w-3xl overflow-hidden rounded-xl border border-border bg-white">
+                <ImagePreview
+                  src={currentQuestion.imageUrl}
+                  alt={currentQuestion.imageAlt || "Gambar soal"}
+                  triggerClassName="relative flex w-full max-w-lg items-center justify-center overflow-hidden rounded-xl border border-border bg-white p-1.5 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-2"
+                >
                   <Image
                     src={currentQuestion.imageUrl}
                     alt={currentQuestion.imageAlt || "Gambar soal"}
-                    fill
+                    width={1200}
+                    height={800}
                     unoptimized
-                    sizes="(max-width: 768px) 100vw, 768px"
-                    className="object-contain p-3"
+                    sizes="(max-width: 768px) 100vw, 512px"
+                    className="h-auto max-h-56 w-auto max-w-full object-contain"
                   />
-                </div>
+                </ImagePreview>
               )}
 
               {currentQuestion.legacyImageMissing && (
@@ -355,43 +412,49 @@ export const TryoutMain = React.memo((props: TryoutMainProps) => {
                   const hasImageOption = Boolean(opt.imageUrl);
 
                   return (
-                    <Label
+                    <div
                       key={opt.opsi}
-                      htmlFor={`opt-${opt.opsi}`}
-                      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors sm:gap-4 sm:p-4 ${
+                      className={`flex items-center gap-3 rounded-xl border p-3 transition-colors sm:gap-4 sm:p-3.5 ${
                         isSelected
                           ? "border-primary bg-purple-50"
                           : "border-border hover:border-purple-200 hover:bg-purple-50/30"
                       }`}
                     >
-                      <RadioGroupItem value={opt.opsi} id={`opt-${opt.opsi}`} className="mt-1" />
-                      <div className="flex flex-col flex-1 gap-2">
-                        <span
-                          className={`text-[15px] leading-6 sm:leading-relaxed ${
-                            isSelected ? "font-semibold text-primary" : "text-foreground"
-                          }`}
+                      <RadioGroupItem value={opt.opsi} id={`opt-${opt.opsi}`} className="shrink-0" />
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <Label
+                          htmlFor={`opt-${opt.opsi}`}
+                          className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center"
                         >
-                          {opt.opsi}. {opt.teks}
-                        </span>
+                          <span
+                            className={`text-[15px] leading-6 sm:leading-relaxed ${
+                              isSelected ? "font-semibold text-primary" : "text-foreground"
+                            }`}
+                          >
+                            {opt.opsi}. {opt.teks}
+                          </span>
+                        </Label>
 
                         {/* Gambar opsi yang diunggah admin */}
                         {hasImageOption && (
-                          <div className="mt-1 block">
-                            <div className="relative aspect-square w-36 overflow-hidden rounded-md border border-border bg-white p-1 shadow-sm sm:w-44">
-                              <Image
-                                src={opt.imageUrl!}
-                                alt={opt.imageAlt || `Gambar pilihan ${opt.opsi}`}
-                                fill
-                                unoptimized
-                                sizes="176px"
-                                className="object-contain p-2"
-                              />
-                            </div>
-                          </div>
+                          <ImagePreview
+                            src={opt.imageUrl!}
+                            alt={opt.imageAlt || `Gambar pilihan ${opt.opsi}`}
+                            triggerClassName="relative size-24 shrink-0 overflow-hidden rounded-lg border border-border bg-white p-1 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:size-28"
+                          >
+                            <Image
+                              src={opt.imageUrl!}
+                              alt={opt.imageAlt || `Gambar pilihan ${opt.opsi}`}
+                              fill
+                              unoptimized
+                              sizes="112px"
+                              className="object-contain p-1.5"
+                            />
+                          </ImagePreview>
                         )}
                         {/* 👆 ------------------------------------------ 👆 */}
                       </div>
-                    </Label>
+                    </div>
                   );
                 })}
               </RadioGroup>

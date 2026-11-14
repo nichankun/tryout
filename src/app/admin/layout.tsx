@@ -11,6 +11,7 @@ import { requireAdminPageAccess } from "@/lib/authz";
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -31,6 +32,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
 
   return (
     <TooltipProvider delayDuration={0}>
+      <Toaster />
       <SidebarProvider>
         
         {/* Panel Menu Navigasi Utama Sisi Samping */}

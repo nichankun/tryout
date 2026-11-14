@@ -52,7 +52,7 @@ Sediakan backup PostgreSQL otomatis, terenkripsi, dan terpisah dari database uta
 ## 3. Penyimpanan gambar soal
 
 - Gunakan bucket private; aplikasi membaca gambar melalui endpoint server `/api/question-images/...`.
-- Buat access key terpisah dengan hak minimum untuk membaca dan menulis hanya pada prefix `question-images/`.
+- Buat access key terpisah dengan hak minimum untuk membaca, menulis, dan menghapus objek hanya pada prefix `question-images/`.
 - Wajibkan HTTPS untuk endpoint S3-compatible dan enkripsi objek saat tersimpan.
 - Jangan memasukkan access key ke URL browser, source code, atau log.
 - Uji unggah, baca kembali, format PNG/JPG/WebP, dan penolakan file di atas 4 MB pada staging.

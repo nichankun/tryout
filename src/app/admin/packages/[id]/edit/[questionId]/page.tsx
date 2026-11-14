@@ -8,6 +8,10 @@ import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import EditQuestionFormClient from "./edit-form-client";
 import { requireAdminPageAccess } from "@/lib/authz";
+import {
+  isQuestionSubcategoryForCategory,
+  type QuestionSubcategory,
+} from "@/lib/constants/question-categories";
 
 interface EditQuestionPageProps {
   params: Promise<{ id: string; questionId: string }>;
@@ -34,6 +38,12 @@ export default async function EditQuestionPage({ params }: EditQuestionPageProps
     notFound();
   }
 
+  const kategori = questionData.kategori as "TWK" | "TIU" | "TKP";
+  const storedSubcategory = questionData.subkategori;
+  const subkategori: QuestionSubcategory | "" = storedSubcategory && isQuestionSubcategoryForCategory(kategori, storedSubcategory)
+    ? storedSubcategory
+    : "";
+
   // Definisikan tipe aman untuk struktur JSONB pilihan jawaban
   type PilihanStruktur = {
     opsi: "A" | "B" | "C" | "D" | "E";
@@ -47,7 +57,8 @@ export default async function EditQuestionPage({ params }: EditQuestionPageProps
   const initialData = {
     id: questionData.id,
     packageId: questionData.packageId,
-    kategori: questionData.kategori as "TWK" | "TIU" | "TKP",
+    kategori,
+    subkategori,
     pertanyaan: questionData.pertanyaan,
     imageUrl: questionData.imageUrl,
     imageAlt: questionData.imageAlt,

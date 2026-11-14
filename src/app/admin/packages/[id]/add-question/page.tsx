@@ -15,13 +15,22 @@ import { createQuestionAction, type CreateQuestionInput } from "@/lib/actions/qu
 import { ArrowLeft, Save, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { QuestionImageUpload } from "@/components/admin/question-image-upload";
+import {
+  QUESTION_CATEGORIES,
+  QUESTION_SUBCATEGORIES,
+  QUESTION_SUBCATEGORY_VALUES,
+  isQuestionSubcategoryForCategory,
+} from "@/lib/constants/question-categories";
 
 // ==========================================
 // SCHEMAS VALIDASI FORM (SISI CLIENT)
 // ==========================================
 const FormQuestionSchema = z.object({
-  kategori: z.enum(["TWK", "TIU", "TKP"], {
+  kategori: z.enum(QUESTION_CATEGORIES, {
     errorMap: () => ({ message: "Silakan pilih salah satu kategori materi" }),
+  }),
+  subkategori: z.enum([...QUESTION_SUBCATEGORY_VALUES, ""] as const, {
+    errorMap: () => ({ message: "Silakan pilih subkategori soal" }),
   }),
   pertanyaan: z.string().min(10, "Pertanyaan minimal berisi 10 karakter"),
   pembahasan: z.string().min(10, "Pembahasan jawaban minimal berisi 10 karakter"),
@@ -51,6 +60,14 @@ const FormQuestionSchema = z.object({
       }
     });
   }),
+}).superRefine((question, context) => {
+  if (!isQuestionSubcategoryForCategory(question.kategori, question.subkategori)) {
+    context.addIssue({
+      code: "custom",
+      path: ["subkategori"],
+      message: "Pilih subkategori yang sesuai dengan kategori utama.",
+    });
+  }
 });
 
 type FormValues = z.infer<typeof FormQuestionSchema>;
@@ -86,6 +103,7 @@ export default function AddQuestionPage() {
     resolver: zodResolver(FormQuestionSchema),
     defaultValues: {
       kategori: "TWK",
+      subkategori: "",
       pertanyaan: "",
       imageUrl: null,
       imageAlt: null,
@@ -101,10 +119,17 @@ export default function AddQuestionPage() {
 
   const imageUrl = useWatch({ control, name: "imageUrl" });
   const imageAlt = useWatch({ control, name: "imageAlt" });
+  const selectedCategory = useWatch({ control, name: "kategori" });
   const watchedChoices = useWatch({ control, name: "pilihan" });
 
   const onSubmit = (values: FormValues) => {
     setStatusMessage(null);
+    const subkategori = values.subkategori;
+
+    if (!isQuestionSubcategoryForCategory(values.kategori, subkategori)) {
+      setStatusMessage({ type: "error", text: "Pilih subkategori yang sesuai dengan kategori utama." });
+      return;
+    }
 
     setIsPending(async () => {
       // 1. Normalisasi teks dan metadata gambar opsi.
@@ -119,6 +144,7 @@ export default function AddQuestionPage() {
       const payload: CreateQuestionInput = {
         packageId,
         kategori: values.kategori,
+        subkategori,
         pertanyaan: values.pertanyaan,
         imageUrl: values.imageUrl || null,
         imageAlt: values.imageAlt?.trim() || null,
@@ -143,6 +169,7 @@ export default function AddQuestionPage() {
       
       reset({
         kategori: values.kategori,
+        subkategori: "",
         pertanyaan: "",
         imageUrl: null,
         imageAlt: null,
@@ -191,7 +218,9 @@ export default function AddQuestionPage() {
           <div className="space-y-2">
             <label className="text-sm font-semibold">Kategori Soal SKD</label>
             <select 
-              {...register("kategori")}
+              {...register("kategori", {
+                onChange: () => setValue("subkategori", "", { shouldDirty: true, shouldValidate: true }),
+              })}
               className="w-full h-10 px-3 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
               <option value="TWK">Tes Wawasan Kebangsaan (TWK)</option>
@@ -199,6 +228,20 @@ export default function AddQuestionPage() {
               <option value="TKP">Tes Karakteristik Pribadi (TKP)</option>
             </select>
             {errors.kategori && <p className="text-xs text-destructive font-medium">{errors.kategori.message}</p>}
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-semibold">Subkategori</label>
+            <select
+              {...register("subkategori")}
+              className="w-full h-10 px-3 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+            >
+              <option value="">Pilih subkategori</option>
+              {QUESTION_SUBCATEGORIES[selectedCategory].map((subcategory) => (
+                <option key={subcategory} value={subcategory}>{subcategory}</option>
+              ))}
+            </select>
+            {errors.subkategori && <p className="text-xs text-destructive font-medium">{errors.subkategori.message}</p>}
           </div>
 
           <div className="space-y-2">

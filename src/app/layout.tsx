@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   title: { default: "Tryout SKD CPNS Online | ASNPedia", template: "%s | ASNPedia" },
   description:
-    "Persiapkan SKD CPNS dengan latihan TWK, TIU, dan TKP berbatas waktu, hasil skor, serta pembahasan soal.",
+    "Simulasi SKD CPNS untuk latihan TWK, TIU, dan TKP, lengkap dengan skor dan pembahasan soal.",
   robots: {
     index: true,
     follow: true,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: "Tryout SKD CPNS Online | ASNPedia",
     description:
-      "Persiapkan SKD CPNS dengan latihan TWK, TIU, dan TKP berbatas waktu, hasil skor, serta pembahasan soal.",
+      "Simulasi SKD CPNS untuk latihan TWK, TIU, dan TKP, lengkap dengan skor dan pembahasan soal.",
     url: SITE_URL,
     images: [
       {
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Tryout SKD CPNS Online | ASNPedia",
     description:
-      "Persiapkan SKD CPNS dengan latihan TWK, TIU, dan TKP berbatas waktu, hasil skor, serta pembahasan soal.",
+      "Simulasi SKD CPNS untuk latihan TWK, TIU, dan TKP, lengkap dengan skor dan pembahasan soal.",
     images: [SOCIAL_IMAGE_PATH],
   },
   icons: { icon: "/asnpedia-mark.svg" },

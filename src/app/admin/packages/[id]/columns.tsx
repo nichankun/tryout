@@ -11,9 +11,12 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { ArrowUpDown, MoreHorizontal, Pencil, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { deleteQuestionAction } from "@/lib/actions/questions";
+import { toast } from "sonner";
 import Link from "next/link"; // ✅ Menambahkan import Link untuk navigasi internal Next.js
+import { Checkbox } from "@/components/ui/checkbox";
+import type { QuestionSubcategory } from "@/lib/constants/question-categories";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,11 +25,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 // Definisi tipe data baris soal berdasarkan skema database questions
 export type QuestionRow = {
   id: number;
   kategori: "TWK" | "TIU" | "TKP";
+  subkategori: QuestionSubcategory | null;
   pertanyaan: string;
   pembahasan: string;
 };
@@ -34,24 +48,36 @@ export type QuestionRow = {
 // ── SUB-KOMPONEN KHUSUS KHUSUS MENANGANI AKSI BARIS (Safe Hooks) ──
 function RowActions({ question }: { question: QuestionRow }) {
   const params = useParams();
+  const router = useRouter();
   const [isPending, startTransition] = React.useTransition();
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const [deleteError, setDeleteError] = React.useState<string | null>(null);
 
   // Membaca ID paket tujuan langsung dari segmen rute URL aktif secara aman
   const rawId = typeof params.id === "string" ? params.id : "";
   const packageId = parseInt(rawId, 10) || 0;
 
   const handleDelete = () => {
-    if (window.confirm("Apakah Anda yakin ingin menghapus butir soal ini secara permanen dari database?")) {
-      startTransition(async () => {
+    setDeleteError(null);
+    startTransition(async () => {
+      try {
         const result = await deleteQuestionAction(question.id, packageId);
         if (!result.success) {
-          alert(result.error ?? "Gagal memproses hapus data.");
+          setDeleteError(result.error ?? "Gagal menghapus soal.");
+        } else {
+          setDeleteOpen(false);
+          if (result.warning) toast.warning(result.warning);
+          else toast.success("Soal berhasil dihapus.");
+          router.refresh();
         }
-      });
-    }
+      } catch {
+        setDeleteError("Terjadi kendala saat menghapus soal. Coba lagi.");
+      }
+    });
   };
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button 
@@ -84,7 +110,10 @@ function RowActions({ question }: { question: QuestionRow }) {
         
         {/* Trigger Eksekusi Hapus Data */}
         <DropdownMenuItem 
-          onClick={handleDelete}
+          onSelect={() => {
+            setDeleteError(null);
+            setDeleteOpen(true);
+          }}
           className="gap-2 cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive font-medium"
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -92,6 +121,46 @@ function RowActions({ question }: { question: QuestionRow }) {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+
+    <AlertDialog
+      open={deleteOpen}
+      onOpenChange={(nextOpen) => {
+        if (isPending) return;
+        setDeleteOpen(nextOpen);
+        if (!nextOpen) {
+          setDeleteError(null);
+        }
+      }}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Hapus soal #{question.id}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Soal {question.kategori} ini akan dihapus permanen. Jawaban per soal yang tersimpan ikut
+            terhapus, sedangkan skor ringkasan riwayat tetap ada. Gambar hanya dihapus dari storage
+            jika tidak digunakan soal lain.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+
+        {deleteError && <p role="alert" className="text-sm font-medium text-destructive">{deleteError}</p>}
+
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isPending}>Batal</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={isPending}
+            onClick={(event) => {
+              event.preventDefault();
+              handleDelete();
+            }}
+          >
+            {isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Trash2 aria-hidden />}
+            {isPending ? "Menghapus…" : "Hapus Soal"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
 
@@ -100,6 +169,25 @@ function RowActions({ question }: { question: QuestionRow }) {
 // ==========================================
 export const columns: ColumnDef<QuestionRow>[] = [
   {
+    id: "select",
+    header: ({ table }) => (
+      <Checkbox
+        aria-label="Pilih semua soal di halaman ini"
+        checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? "indeterminate" : false}
+        onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        aria-label={`Pilih soal #${row.original.id}`}
+        checked={row.getIsSelected()}
+        onCheckedChange={(value) => row.toggleSelected(value === true)}
+      />
+    ),
+    enableSorting: false,
+    enableHiding: false,
+  },
+  {
     accessorKey: "id",
     header: ({ column }) => (
       <Button
@@ -107,11 +195,26 @@ export const columns: ColumnDef<QuestionRow>[] = [
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         className="hover:bg-transparent p-0 font-semibold gap-1 text-foreground cursor-pointer"
       >
-        No / ID
+        No.
         <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" />
       </Button>
     ),
-    cell: ({ row }) => <span className="font-mono text-xs font-bold text-muted-foreground">#{row.getValue("id")}</span>,
+    cell: ({ row, table }) => {
+      const visibleRows = table.getRowModel().rows;
+      const visibleIndex = visibleRows.findIndex((visibleRow) => visibleRow.id === row.id);
+      const pageOffset = table.getState().pagination.pageIndex * table.getState().pagination.pageSize;
+      const displayNumber = pageOffset + visibleIndex + 1;
+
+      return (
+        <span
+          className="font-mono text-xs font-bold text-muted-foreground"
+          title={`ID soal: #${row.original.id}`}
+          aria-label={`Nomor ${displayNumber}, ID soal ${row.original.id}`}
+        >
+          {displayNumber}
+        </span>
+      );
+    },
   },
   {
     accessorKey: "kategori",
@@ -126,9 +229,14 @@ export const columns: ColumnDef<QuestionRow>[] = [
       };
 
       return (
-        <Badge className={`font-bold border ${badgeStyles[kategori]}`}>
-          {kategori}
-        </Badge>
+        <div className="flex flex-col items-start gap-1">
+          <Badge className={`font-bold border ${badgeStyles[kategori]}`}>
+            {kategori}
+          </Badge>
+          <span className="text-xs text-muted-foreground">
+            {row.original.subkategori ?? "Subkategori belum ditentukan"}
+          </span>
+        </div>
       );
     },
   },
