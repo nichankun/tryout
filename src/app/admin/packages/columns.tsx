@@ -10,6 +10,7 @@ export type PackageRow = {
   id: number;
   title: string;
   price: number;
+  originalPrice: number | null;
   totalQuestions: number;
   isActive: boolean | null;
 };
@@ -40,7 +41,14 @@ export const columns: ColumnDef<PackageRow>[] = [
     header: "Tarif Harga",
     cell: ({ row }) => {
       const price = parseFloat(row.getValue("price"));
-      return <span className="font-medium text-foreground">Rp {price.toLocaleString("id-ID")}</span>;
+      const originalPrice = row.original.originalPrice;
+      const hasPromotion = originalPrice !== null && originalPrice > price;
+      return (
+        <div className="flex flex-col">
+          <span className="font-medium text-foreground">Rp {price.toLocaleString("id-ID")}</span>
+          {hasPromotion && <s className="text-xs text-muted-foreground">Rp {originalPrice.toLocaleString("id-ID")}</s>}
+        </div>
+      );
     },
   },
   {

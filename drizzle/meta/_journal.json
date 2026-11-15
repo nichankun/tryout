@@ -78,6 +78,13 @@
       "when": 1794658061037,
       "tag": "0010_fixed_sleepwalker",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794713068803,
+      "tag": "0011_lucky_enchantress",
+      "breakpoints": true
     }
   ]
 }

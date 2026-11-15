@@ -20,6 +20,7 @@ import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { Separator } from "@/components/ui/separator";
 import { SERVICE_FEE } from "@/lib/constants/billing";
 import { TIMER_CONFIG } from "@/types/tryout";
+import { getDiscountPercentage } from "@/lib/pricing";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI
@@ -113,7 +114,7 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
         eq(tryoutPackages.id, volumeId),
         eq(tryoutPackages.isActive, true)
       ),
-      columns: { title: true, description: true, price: true }, // Partial Select
+      columns: { title: true, description: true, price: true, originalPrice: true }, // Partial Select
     }),
     
     // Cek Akses Kepemilikan User
@@ -152,6 +153,7 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
 
   // ── 6. KALKULASI TOTAL BIAYA ──
   const totalPembayaran = pkg.price + SERVICE_FEE;
+  const discountPercentage = getDiscountPercentage(pkg.price, pkg.originalPrice);
   const benefits = [
     `${questionCount} soal latihan SKD (TWK, TIU, TKP)`,
     `Sesi latihan dengan batas waktu ${Math.round(TIMER_CONFIG.durationSeconds / 60)} menit`,
@@ -244,10 +246,27 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
                   {TEXT_CONTENT.summaryTitle}
                 </h2>
                 <div className="space-y-3 text-sm">
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>{TEXT_CONTENT.labelItemPrice}</span>
-                    <span>{formatMataUang(pkg.price)}</span>
-                  </div>
+                  {discountPercentage !== null && pkg.originalPrice !== null ? (
+                    <>
+                      <div className="flex justify-between text-muted-foreground">
+                        <span>Harga normal</span>
+                        <s>{formatMataUang(pkg.originalPrice)}</s>
+                      </div>
+                      <div className="flex justify-between font-semibold text-foreground">
+                        <span>Harga promo</span>
+                        <span>{formatMataUang(pkg.price)}</span>
+                      </div>
+                      <div className="flex justify-between text-rose-700">
+                        <span>Potongan ({discountPercentage}%)</span>
+                        <span>−{formatMataUang(pkg.originalPrice - pkg.price)}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>{TEXT_CONTENT.labelItemPrice}</span>
+                      <span>{formatMataUang(pkg.price)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-muted-foreground">
                     <span>{TEXT_CONTENT.labelAdminFee}</span>
                     <span>{formatMataUang(SERVICE_FEE)}</span>

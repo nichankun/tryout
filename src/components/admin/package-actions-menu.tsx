@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, MoreHorizontal, Power, Trash2 } from "lucide-react";
+import { Loader2, MoreHorizontal, Pencil, Power, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -101,6 +102,12 @@ export function PackageActionsMenu({
         <DropdownMenuContent align="end" className="bg-card border-border">
           <DropdownMenuLabel>Aksi Paket</DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem asChild className="gap-2 cursor-pointer">
+            <Link href={`/admin/packages/${packageId}/edit`}>
+              <Pencil className="size-4" aria-hidden />
+              Edit Volume
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {
               setStatusError(null);

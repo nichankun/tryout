@@ -22,12 +22,13 @@ export const metadata: Metadata = {
 // ==========================================
 interface AdminLayoutProps {
   children: React.ReactNode;
+  modal: React.ReactNode;
 }
 
 // ==========================================
 // KOMPONEN UTAMA
 // ==========================================
-export default async function AdminLayout({ children }: AdminLayoutProps) {
+export default async function AdminLayout({ children, modal }: AdminLayoutProps) {
   await requireAdminPageAccess();
 
   return (
@@ -56,6 +57,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
           
         </SidebarInset>
       </SidebarProvider>
+      {modal}
     </TooltipProvider>
   );
 }

@@ -46,14 +46,28 @@ const BasePackageSchema = z.object({
   title:       z.string().min(5, "Judul paket minimal berisi 5 karakter"),
   description: z.string().optional().nullable(),
   price:       z.number().int().min(0, "Harga tidak boleh negatif"),
+  originalPrice: z.number().int().min(0, "Harga normal tidak boleh negatif").nullable(),
 });
 
-const CreatePackageSchema = BasePackageSchema;
+const validatePackagePricing = (
+  data: z.infer<typeof BasePackageSchema>,
+  context: z.RefinementCtx,
+) => {
+  if (data.originalPrice !== null && data.originalPrice <= data.price) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["originalPrice"],
+      message: "Harga normal harus lebih tinggi daripada harga promo.",
+    });
+  }
+};
+
+const CreatePackageSchema = BasePackageSchema.superRefine(validatePackagePricing);
 
 const UpdatePackageSchema = BasePackageSchema.extend({
   id:       z.number().int().positive(),
   isActive: z.boolean().optional(),
-});
+}).superRefine(validatePackagePricing);
 
 export type CreatePackageInput = z.infer<typeof CreatePackageSchema>;
 export type UpdatePackageInput = z.infer<typeof UpdatePackageSchema>;
@@ -98,6 +112,7 @@ export async function createPackageAction(input: CreatePackageInput) {
         title: parsed.data.title,
         description: parsed.data.description ?? null,
         price: parsed.data.price,
+        originalPrice: parsed.data.originalPrice,
         isActive: true,
       }).returning({ id: tryoutPackages.id });
 
@@ -105,12 +120,19 @@ export async function createPackageAction(input: CreatePackageInput) {
         action: "package.created",
         targetType: "package",
         targetId: String(createdPackage.id),
-        metadata: { title: parsed.data.title, price: parsed.data.price },
+        metadata: {
+          title: parsed.data.title,
+          price: parsed.data.price,
+          originalPrice: parsed.data.originalPrice,
+        },
       }));
 
       return createdPackage.id;
     });
 
+    revalidatePath("/");
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/paket");
     revalidatePath("/admin/packages");
     return { success: true as const, packageId };
   } catch (error: unknown) {
@@ -136,29 +158,39 @@ export async function updatePackageAction(input: UpdatePackageInput) {
 
     const { id, ...updatePayload } = parsed.data;
 
-    await db.transaction(async (tx) => {
+    const wasUpdated = await db.transaction(async (tx) => {
       const [updatedPackage] = await tx
         .update(tryoutPackages)
         .set(updatePayload)
         .where(eq(tryoutPackages.id, id))
         .returning({ id: tryoutPackages.id });
 
-      if (updatedPackage) {
-        await tx.insert(adminAuditLogs).values(createAdminAuditEntry(actor, {
-          action: "package.updated",
-          targetType: "package",
-          targetId: String(id),
-          metadata: {
-            title: parsed.data.title,
-            price: parsed.data.price,
-            isActive: parsed.data.isActive ?? null,
-          },
-        }));
-      }
+      if (!updatedPackage) return false;
+
+      await tx.insert(adminAuditLogs).values(createAdminAuditEntry(actor, {
+        action: "package.updated",
+        targetType: "package",
+        targetId: String(id),
+        metadata: {
+          title: parsed.data.title,
+          description: parsed.data.description ?? null,
+          price: parsed.data.price,
+          originalPrice: parsed.data.originalPrice,
+          isActive: parsed.data.isActive ?? null,
+        },
+      }));
+
+      return true;
     });
 
+    if (!wasUpdated) return { success: false as const, error: ERROR_MESSAGES.packageNotFound };
+
+    revalidatePath("/");
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/paket");
     revalidatePath("/admin/packages");
     revalidatePath(`/admin/packages/${id}`);
+    revalidatePath(`/checkout/${id}`);
     return { success: true as const };
   } catch (error: unknown) {
     return handleActionError(error);

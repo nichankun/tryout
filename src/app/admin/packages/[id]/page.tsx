@@ -128,8 +128,13 @@ export default async function AdminPackageDetailPage({ params }: AdminPackageDet
               <Coins className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground font-medium">Tarif Pendaftaran</p>
+              <p className="text-xs text-muted-foreground font-medium">Harga Paket</p>
               <p className="text-xl font-bold">Rp {currentPackage.price.toLocaleString("id-ID")}</p>
+              {currentPackage.originalPrice !== null && currentPackage.originalPrice > currentPackage.price && (
+                <p className="text-xs text-muted-foreground">
+                  Harga normal <s>Rp {currentPackage.originalPrice.toLocaleString("id-ID")}</s>
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>

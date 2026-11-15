@@ -20,6 +20,7 @@ import { SERVICE_FEE } from "@/lib/constants/billing";
 import { TIMER_CONFIG } from "@/types/tryout";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { createPublicPageMetadata, SITE_URL } from "@/lib/seo";
+import { getDiscountPercentage } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -118,12 +119,13 @@ export default async function HomePage() {
       id: tryoutPackages.id,
       title: tryoutPackages.title,
       price: tryoutPackages.price,
+      originalPrice: tryoutPackages.originalPrice,
       questionCount: count(questions.id),
     })
     .from(tryoutPackages)
     .leftJoin(questions, eq(questions.packageId, tryoutPackages.id))
     .where(eq(tryoutPackages.isActive, true))
-    .groupBy(tryoutPackages.id, tryoutPackages.title, tryoutPackages.price)
+    .groupBy(tryoutPackages.id, tryoutPackages.title, tryoutPackages.price, tryoutPackages.originalPrice)
     .orderBy(asc(tryoutPackages.id));
   const availablePackages = packageStats.filter((pkg) => pkg.questionCount > 0);
 
@@ -327,6 +329,7 @@ export default async function HomePage() {
                 const displayTitle = volumeTitle
                   ? `Volume ${volumeTitle[1].padStart(2, "0")}`
                   : pkg.title;
+                const discountPercentage = getDiscountPercentage(pkg.price, pkg.originalPrice);
 
                 return (
                   <Card
@@ -364,9 +367,19 @@ export default async function HomePage() {
                           <span>{Math.round(TIMER_CONFIG.durationSeconds / 60)} menit</span>
                         </div>
                       </div>
-                      <p className="mt-6 text-[clamp(1.5rem,1.8vw,1.75rem)] font-bold leading-none tracking-tight text-purple-950">
-                        {pkg.price === 0 ? "Gratis" : currency.format(pkg.price)}
-                      </p>
+                      <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-2">
+                        <p className="text-[clamp(1.5rem,1.8vw,1.75rem)] font-bold leading-none tracking-tight text-purple-950">
+                          {pkg.price === 0 ? "Gratis" : currency.format(pkg.price)}
+                        </p>
+                        {discountPercentage !== null && pkg.originalPrice !== null && (
+                          <>
+                            <s className="text-sm font-medium text-muted-foreground">{currency.format(pkg.originalPrice)}</s>
+                            <span className="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-700">
+                              Hemat {discountPercentage}%
+                            </span>
+                          </>
+                        )}
+                      </div>
                       {pkg.price > 0 && SERVICE_FEE > 0 && (
                         <p className="mt-2 text-xs leading-5 text-muted-foreground">
                           Biaya layanan {currency.format(SERVICE_FEE)} ditambahkan saat checkout.

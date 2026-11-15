@@ -19,6 +19,7 @@ import { getPackageCover } from "@/lib/constants/package-covers";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardFooter, CardTitle } from "@/components/ui/card";
+import { getDiscountPercentage } from "@/lib/pricing";
 
 const ROUTES = { tryout: "/tryout", checkout: "/checkout" } as const;
 
@@ -28,6 +29,7 @@ export interface TryoutVolume {
   totalSoal: number;
   durasiMenit: number;
   harga: number;
+  hargaNormal: number | null;
   isUnlocked: boolean;
   isAvailable: boolean;
   lastHistory?: { totalSkor: number; isLolos: boolean } | null;
@@ -51,6 +53,7 @@ const VolumeCard = memo(function VolumeCard({
   const isFinished = Boolean(vol.lastHistory);
   const isLocked = !vol.isUnlocked;
   const isUnavailable = !vol.isAvailable;
+  const discountPercentage = getDiscountPercentage(vol.harga, vol.hargaNormal);
 
   const description = isUnavailable
     ? "Paket ini sedang disiapkan dan akan tersedia setelah soal ditambahkan."
@@ -106,6 +109,14 @@ const VolumeCard = memo(function VolumeCard({
                     ? vol.harga === 0 ? "Gratis" : currencyFormatter.format(vol.harga)
                     : "Siap latihan"}
             </p>
+            {isLocked && discountPercentage !== null && vol.hargaNormal !== null && (
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <s className="text-xs font-medium text-muted-foreground">{currencyFormatter.format(vol.hargaNormal)}</s>
+                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                  Hemat {discountPercentage}%
+                </span>
+              </div>
+            )}
           </div>
           {!isUnavailable && isFinished && vol.lastHistory ? (
             <span

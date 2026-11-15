@@ -1,0 +1,2 @@
+ALTER TABLE "tryout_packages" ADD COLUMN "original_price" integer;--> statement-breakpoint
+ALTER TABLE "tryout_packages" ADD CONSTRAINT "tryout_packages_original_price_gt_price" CHECK ("tryout_packages"."original_price" IS NULL OR "tryout_packages"."original_price" > "tryout_packages"."price");

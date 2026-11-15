@@ -20,7 +20,7 @@ export async function getDashboardTryoutData(userId: string) {
     db.query.tryoutPackages.findMany({
       where: packageVisibility,
       orderBy: [asc(tryoutPackages.id)],
-      columns: { id: true, title: true, price: true },
+      columns: { id: true, title: true, price: true, originalPrice: true },
       with: {
         histories: {
           where: eq(tryoutHistories.userId, userId),
@@ -54,6 +54,7 @@ export async function getDashboardTryoutData(userId: string) {
       totalSoal: questionCountByPackage.get(pkg.id) ?? 0,
       durasiMenit: durationMinutes,
       harga: pkg.price,
+      hargaNormal: pkg.originalPrice,
       isUnlocked: unlockedIds.has(pkg.id),
       isAvailable: true,
       lastHistory: pkg.histories[0] ?? null,

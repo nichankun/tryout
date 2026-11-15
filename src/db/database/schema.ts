@@ -9,6 +9,7 @@ import {
   jsonb,
   uuid,
   primaryKey,
+  check,
   uniqueIndex,
   index,
 } from "drizzle-orm/pg-core";
@@ -226,9 +227,15 @@ export const tryoutPackages = pgTable("tryout_packages", {
   title:       text("title").notNull(),
   description: text("description"),
   price:       integer("price").notNull().default(0),
+  originalPrice: integer("original_price"),
   isActive:    boolean("is_active").default(true),
   createdAt:   timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  check(
+    "tryout_packages_original_price_gt_price",
+    sql`${table.originalPrice} IS NULL OR ${table.originalPrice} > ${table.price}`,
+  ),
+]);
 
 // ── 7. ORDERS ─────────────────────────────────────────────────────────────
 export const orders = pgTable(
