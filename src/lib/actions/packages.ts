@@ -35,8 +35,7 @@ const ERROR_MESSAGES = {
   internalError: "Terjadi kegagalan sistem pada server database.",
   packageNotFound: "Paket tidak ditemukan.",
   packageHasReferences: "Paket tidak dapat dihapus karena memiliki transaksi, akses pembelian, riwayat ujian, atau sesi pengerjaan.",
-  activePackageHasReferences: "Paket tidak dapat dihapus karena memiliki transaksi, akses pembelian, riwayat ujian, atau sesi pengerjaan. Nonaktifkan paket melalui menu titik tiga jika ingin menghentikan penjualan.",
-  inactivePackageHasReferences: "Paket ini sudah nonaktif, tetapi tidak dapat dihapus karena masih memiliki transaksi, akses pembelian, riwayat ujian, atau sesi pengerjaan.",
+  activePackageMustBeDisabled: "Nonaktifkan paket terlebih dahulu sebelum menghapusnya.",
 } as const;
 
 // ==========================================
@@ -213,7 +212,8 @@ export async function setPackageActiveAction(packageId: number, isActive: boolea
         .select({ id: tryoutPackages.id, isActive: tryoutPackages.isActive })
         .from(tryoutPackages)
         .where(eq(tryoutPackages.id, parsed.data.packageId))
-        .limit(1);
+        .limit(1)
+        .for("update");
 
       if (!targetPackage) return { status: "missing" as const };
       if (targetPackage.isActive === parsed.data.isActive) return { status: "unchanged" as const };
@@ -268,43 +268,24 @@ export async function deletePackageAction(packageId: number) {
         .select({ id: tryoutPackages.id, title: tryoutPackages.title, isActive: tryoutPackages.isActive })
         .from(tryoutPackages)
         .where(eq(tryoutPackages.id, parsedPackageId.data))
-        .limit(1);
+        .limit(1)
+        .for("update");
 
       if (!targetPackage) return { status: "missing" as const, imageUrls: [] as string[] };
-
-      const [relatedOrder] = await tx
-        .select({ id: orders.id })
-        .from(orders)
-        .where(eq(orders.packageId, parsedPackageId.data))
-        .limit(1);
-      const [relatedAccess] = await tx
-        .select({ id: userAccess.id })
-        .from(userAccess)
-        .where(eq(userAccess.packageId, parsedPackageId.data))
-        .limit(1);
-      const [relatedHistory] = await tx
-        .select({ id: tryoutHistories.id })
-        .from(tryoutHistories)
-        .where(eq(tryoutHistories.packageId, parsedPackageId.data))
-        .limit(1);
-      const [relatedAttempt] = await tx
-        .select({ id: tryoutAttempts.id })
-        .from(tryoutAttempts)
-        .where(eq(tryoutAttempts.packageId, parsedPackageId.data))
-        .limit(1);
-
-      if (relatedOrder || relatedAccess || relatedHistory || relatedAttempt) {
-        return {
-          status: "has-references" as const,
-          isActive: Boolean(targetPackage.isActive),
-          imageUrls: [] as string[],
-        };
-      }
+      if (targetPackage.isActive) return { status: "active" as const, imageUrls: [] as string[] };
 
       const packageQuestions = await tx
         .select({ imageUrl: questions.imageUrl, pilihan: questions.pilihan })
         .from(questions)
         .where(eq(questions.packageId, parsedPackageId.data));
+
+      // Hapus seluruh data yang terikat ke paket dalam transaksi yang sama,
+      // agar hasil, sesi, akses, dan pesanan tidak tertinggal tanpa paketnya.
+      await tx.delete(orders).where(eq(orders.packageId, parsedPackageId.data));
+      await tx.delete(userAccess).where(eq(userAccess.packageId, parsedPackageId.data));
+      await tx.delete(tryoutHistories).where(eq(tryoutHistories.packageId, parsedPackageId.data));
+      await tx.delete(tryoutAttempts).where(eq(tryoutAttempts.packageId, parsedPackageId.data));
+      await tx.delete(questions).where(eq(questions.packageId, parsedPackageId.data));
 
       const [deletedPackage] = await tx
         .delete(tryoutPackages)
@@ -328,13 +309,8 @@ export async function deletePackageAction(packageId: number) {
     if (result.status === "missing") {
       return { success: false as const, error: ERROR_MESSAGES.packageNotFound };
     }
-    if (result.status === "has-references") {
-      return {
-        success: false as const,
-        error: result.isActive
-          ? ERROR_MESSAGES.activePackageHasReferences
-          : ERROR_MESSAGES.inactivePackageHasReferences,
-      };
+    if (result.status === "active") {
+      return { success: false as const, error: ERROR_MESSAGES.activePackageMustBeDisabled };
     }
 
     const warning = await cleanupRemovedQuestionImages(result.imageUrls);

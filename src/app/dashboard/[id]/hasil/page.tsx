@@ -13,7 +13,7 @@ import { CheckCircle2, XCircle, AlertCircle, BarChart3, FileText } from "lucide-
 import { Badge } from "@/components/ui/badge";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { questions, tryoutHistories } from "@/db/database/schema";
+import { questions, tryoutHistories, tryoutPackages } from "@/db/database/schema";
 import { and, eq, desc } from "drizzle-orm";
 import { z } from "zod";
 import { SKD_TRAINING_THRESHOLDS } from "@/lib/constants/scoring";
@@ -44,7 +44,15 @@ interface StatistikSubtest {
 // ==========================================
 export async function generateMetadata({ params }: HasilPageProps): Promise<Metadata> {
   const p = await params;
-  return { title: `Hasil Tryout Vol. ${p.id} — ${APP_CONFIG.name}` };
+  const volumeId = Number.parseInt(p.id, 10);
+  const packageData = Number.isInteger(volumeId) && volumeId > 0
+    ? await db.query.tryoutPackages.findFirst({
+        where: eq(tryoutPackages.id, volumeId),
+        columns: { title: true },
+      })
+    : null;
+
+  return { title: packageData ? `Hasil ${packageData.title} — ${APP_CONFIG.name}` : `Hasil Tryout — ${APP_CONFIG.name}` };
 }
 
 // ==========================================
@@ -69,7 +77,7 @@ export default async function HasilTryoutPage({ params, searchParams }: HasilPag
   }
 
   // Ambil riwayat berdasarkan historyId (jika ada) atau pengerjaan terbaru
-  const [riwayat, packageQuestions] = await Promise.all([
+  const [riwayat, packageQuestions, packageData] = await Promise.all([
     db.query.tryoutHistories.findFirst({
       where: and(
         eq(tryoutHistories.userId, session.user.id),
@@ -89,9 +97,13 @@ export default async function HasilTryoutPage({ params, searchParams }: HasilPag
     db.select({ kategori: questions.kategori, pilihan: questions.pilihan })
       .from(questions)
       .where(eq(questions.packageId, volumeId)),
+    db.query.tryoutPackages.findFirst({
+      where: eq(tryoutPackages.id, volumeId),
+      columns: { title: true },
+    }),
   ]);
 
-  if (!riwayat) notFound();
+  if (!riwayat || !packageData) notFound();
 
   const maxScores = { twk: 0, tiu: 0, tkp: 0 };
   for (const question of packageQuestions) {
@@ -143,7 +155,7 @@ export default async function HasilTryoutPage({ params, searchParams }: HasilPag
             Hasil Analisis Ujian
           </h1>
           <p className="text-xs text-muted-foreground md:text-sm">
-            Volume {volumeId} · {APP_CONFIG.name}
+            {packageData.title} · {APP_CONFIG.name}
           </p>
         </div>
         <Badge

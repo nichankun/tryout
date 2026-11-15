@@ -119,6 +119,7 @@ export function PackageActionsMenu({
             {isActive ? "Nonaktifkan Paket" : "Aktifkan Paket"}
           </DropdownMenuItem>
           <DropdownMenuItem
+            disabled={isActive}
             onSelect={() => {
               setDeleteError(null);
               setDeleteDialogOpen(true);
@@ -126,7 +127,7 @@ export function PackageActionsMenu({
             className="gap-2 cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
           >
             <Trash2 className="size-4" aria-hidden />
-            Hapus Paket
+            {isActive ? "Nonaktifkan dahulu untuk menghapus" : "Hapus Paket"}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -189,9 +190,10 @@ export function PackageActionsMenu({
           <AlertDialogHeader>
             <AlertDialogTitle>Hapus paket “{packageTitle}”?</AlertDialogTitle>
             <AlertDialogDescription>
-              Paket ini dan {questionCount.toLocaleString("id-ID")} soal di dalamnya akan dihapus permanen.
-              Gambar yang tidak lagi dipakai juga akan dihapus dari storage. Paket yang memiliki transaksi,
-              akses pembelian, riwayat, atau sesi pengerjaan tidak dapat dihapus.
+              Paket nonaktif ini dan {questionCount.toLocaleString("id-ID")} soal di dalamnya akan dihapus permanen.
+              Semua transaksi, akses pembelian, sesi/jawaban, serta riwayat dan hasil pengerjaan yang terkait juga
+              akan dihapus. Gambar yang tidak lagi dipakai ikut dihapus dari storage. ID volume berikutnya tetap
+              berlanjut dan tidak digunakan ulang.
             </AlertDialogDescription>
           </AlertDialogHeader>
 

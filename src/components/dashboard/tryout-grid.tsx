@@ -49,7 +49,6 @@ const VolumeCard = memo(function VolumeCard({
   coverIndex: number;
 }) {
   const cover = getPackageCover(null, coverIndex, vol.title);
-  const paddedId = vol.id.toString().padStart(2, "0");
   const isFinished = Boolean(vol.lastHistory);
   const isLocked = !vol.isUnlocked;
   const isUnavailable = !vol.isAvailable;
@@ -87,7 +86,6 @@ const VolumeCard = memo(function VolumeCard({
         </div>
 
         <div className="absolute inset-x-4 bottom-4 text-white sm:inset-x-5 sm:bottom-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-white/75">Volume {paddedId}</p>
           <CardTitle className="mt-1 line-clamp-1 text-lg font-bold leading-tight text-white drop-shadow-sm sm:text-[1.375rem]">
             {vol.title}
           </CardTitle>

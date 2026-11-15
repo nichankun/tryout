@@ -40,7 +40,7 @@ const ROUTES = {
 const TEXT_CONTENT = {
   metaTitleDefault: `Checkout — ${APP_CONFIG.name}`,
   metaTitlePkg: (title: string) => `Checkout: ${title} — ${APP_CONFIG.name}`,
-  metaTitleFallback: (id: string) => `Checkout Tryout Vol. ${id} — ${APP_CONFIG.name}`,
+  metaTitleFallback: `Checkout Tryout — ${APP_CONFIG.name}`,
   pageTitle: "Selesaikan Pembayaran",
   pageSubtitle: "Satu langkah lagi untuk mulai tryout kamu.",
   sectionDetail: "Detail Paket",
@@ -88,7 +88,7 @@ export async function generateMetadata({
   return {
     title: pkg
       ? TEXT_CONTENT.metaTitlePkg(pkg.title)
-      : TEXT_CONTENT.metaTitleFallback(id),
+      : TEXT_CONTENT.metaTitleFallback,
   };
 }
 

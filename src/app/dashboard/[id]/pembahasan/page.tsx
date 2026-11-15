@@ -10,7 +10,7 @@ import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { questions, tryoutHistories } from "@/db/database/schema";
+import { questions, tryoutHistories, tryoutPackages } from "@/db/database/schema";
 import { eq, and, desc, asc, SQL } from "drizzle-orm";
 import { z } from "zod";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,10 +36,10 @@ const ROUTES = {
 } as const;
 
 const TEXT_CONTENT = {
-  metaTitle: (id: string) => `Pembahasan Tryout SKD Vol. ${id} — ${APP_CONFIG.name}`,
+  metaTitle: (title: string) => `Pembahasan ${title} — ${APP_CONFIG.name}`,
   metaDesc: "Pembahasan lengkap soal dan jawaban tryout SKD CPNS.",
   pageTitle: "Pembahasan Soal",
-  pageSubtitle: "Tryout SKD CPNS — Volume",
+  pageSubtitle: "Tryout SKD CPNS",
   unitQuestions: "Soal",
   labelCorrect: "Benar",
   labelIncorrect: "Salah",
@@ -91,8 +91,16 @@ interface PembahasanPageProps {
 // ==========================================
 export async function generateMetadata({ params }: PembahasanPageProps): Promise<Metadata> {
   const { id } = await params;
+  const volumeId = Number.parseInt(id, 10);
+  const packageData = Number.isInteger(volumeId) && volumeId > 0
+    ? await db.query.tryoutPackages.findFirst({
+        where: eq(tryoutPackages.id, volumeId),
+        columns: { title: true },
+      })
+    : null;
+
   return {
-    title: TEXT_CONTENT.metaTitle(id),
+    title: packageData ? TEXT_CONTENT.metaTitle(packageData.title) : `Pembahasan Tryout SKD — ${APP_CONFIG.name}`,
     description: TEXT_CONTENT.metaDesc,
   };
 }
@@ -126,7 +134,7 @@ export default async function PembahasanPage({ params, searchParams }: Pembahasa
   }
 
   // ── 3. PARALLEL DATA FETCHING (Riwayat & Soal) ──
-  const [history, soalList] = await Promise.all([
+  const [history, soalList, packageData] = await Promise.all([
     db.query.tryoutHistories.findFirst({
       where: and(...queryConditions),
       orderBy: [desc(tryoutHistories.endTime)],
@@ -146,9 +154,13 @@ export default async function PembahasanPage({ params, searchParams }: Pembahasa
         pilihan: true,
       },
     }),
+    db.query.tryoutPackages.findFirst({
+      where: eq(tryoutPackages.id, volumeId),
+      columns: { title: true },
+    }),
   ]);
 
-  if (!history || soalList.length === 0) notFound();
+  if (!history || soalList.length === 0 || !packageData) notFound();
 
   const jawabanSiswa = history.jawabanSiswa || {};
 
@@ -208,7 +220,7 @@ export default async function PembahasanPage({ params, searchParams }: Pembahasa
           </h1>
         </div>
         <p className="text-xs text-muted-foreground md:text-sm">
-          {TEXT_CONTENT.pageSubtitle} {volumeId} · Analisis Kunci Jawaban Resmi
+          {TEXT_CONTENT.pageSubtitle} · {packageData.title} · Analisis Kunci Jawaban Resmi
         </p>
       </div>
 
