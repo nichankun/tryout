@@ -9,16 +9,16 @@ export const QUESTION_SUBCATEGORIES = {
     "Bahasa Negara",
   ],
   TIU: [
-    "Analogi",
     "Silogisme",
+    "Penalaran Induktif",
     "Analitis",
     "Berhitung",
     "Deret Angka",
     "Perbandingan Kuantitatif",
     "Soal Cerita",
     "Analogi Figural",
-    "Ketidaksamaan Figural",
     "Serial Figural",
+    "Penalaran Matriks",
   ],
   TKP: [
     "Pelayanan Publik",

@@ -141,7 +141,7 @@ export default async function HasilTryoutPage({ params, searchParams }: HasilPag
       passingGrade: SKD_TRAINING_THRESHOLDS.tkp,
       maksimal: maxScores.tkp,
       status: riwayat.skorTkp >= SKD_TRAINING_THRESHOLDS.tkp,
-      keterangan: "Pelayanan Publik, Jejaring Kerja, Sosial Budaya, TI, Profesionalisme.",
+      keterangan: "Pelayanan Publik, Jejaring Kerja, Sosial Budaya, TIK, Profesionalisme, Anti Radikalisme.",
     },
   ];
 
