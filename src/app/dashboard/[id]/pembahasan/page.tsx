@@ -19,7 +19,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 } from "@/components/ui/accordion";
 import { CheckCircle2, XCircle, BookOpen, MinusCircle } from "lucide-react";
-import type { QuestionSubcategory } from "@/lib/constants/question-categories";
+import { sortQuestionsByCategoryOrder, type QuestionSubcategory } from "@/lib/constants/question-categories";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI
@@ -165,7 +165,7 @@ export default async function PembahasanPage({ params, searchParams }: Pembahasa
   const jawabanSiswa = history.jawabanSiswa || {};
 
   // ── 4. SINKRONISASI DATA SOAL & HASIL UJIAN SISWA ──
-  const enrichedSoal = soalList.map((soal, i) => {
+  const enrichedSoal = sortQuestionsByCategoryOrder(soalList).map((soal, i) => {
     const parsed = PilihanSchema.safeParse(soal.pilihan);
     const daftarPilihan = parsed.success ? parsed.data : [];
 

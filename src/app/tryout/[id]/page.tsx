@@ -5,12 +5,13 @@
 
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { eq, and, asc } from "drizzle-orm";
+import { eq, asc } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { questions, tryoutPackages, userAccess } from "@/db/database/schema";
+import { questions, tryoutPackages } from "@/db/database/schema";
+import { hasTryoutPackageAccess } from "@/lib/authz";
 import TryoutClient from "./tryout-client";
-import type { QuestionSubcategory } from "@/lib/constants/question-categories";
+import { sortQuestionsByCategoryOrder, type QuestionSubcategory } from "@/lib/constants/question-categories";
 
 // ==========================================
 // TYPES & CONFIG
@@ -51,15 +52,9 @@ export default async function TryoutPage({ params }: TryoutPageProps) {
   }
 
   // 2. Access Validation
-  const accessRecord = await db.query.userAccess.findFirst({
-    where: and(
-      eq(userAccess.userId, session.user.id),
-      eq(userAccess.packageId, volumeId)
-    ),
-    columns: { id: true },
-  });
+  const canAccess = await hasTryoutPackageAccess(session.user.id, volumeId);
 
-  if (!accessRecord) {
+  if (!canAccess) {
     redirect(`/checkout/${volumeId}`);
   }
 
@@ -89,8 +84,8 @@ export default async function TryoutPage({ params }: TryoutPageProps) {
     notFound();
   }
 
-  // 4. Data Sanitization (Security Layer)
-const formattedQuestions: SanitizedQuestion[] = rawQuestions.map((q) => ({
+  // 4. Data Sanitization & Official Category Ordering (TWK -> TIU -> TKP)
+const formattedQuestions: SanitizedQuestion[] = sortQuestionsByCategoryOrder(rawQuestions).map((q) => ({
   id: q.id,
   kategori: q.kategori as "TWK" | "TIU" | "TKP",
   subkategori: q.subkategori,

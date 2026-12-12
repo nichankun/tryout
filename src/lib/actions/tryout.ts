@@ -5,13 +5,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/db";
+import { hasTryoutPackageAccess } from "@/lib/authz";
 import { SKD_TRAINING_THRESHOLDS } from "@/lib/constants/scoring";
 import {
   questions,
   tryoutAttemptAnswers,
   tryoutAttempts,
   tryoutHistories,
-  userAccess,
 } from "@/db/database/schema";
 
 const AttemptInputSchema = z.object({ attemptId: z.string().uuid() });
@@ -42,16 +42,9 @@ export async function submitTryoutAction(input: unknown): Promise<void> {
       if (attempt.historyId) return { historyId: attempt.historyId, packageId: attempt.packageId };
       if (attempt.status === "completed") throw new Error("Hasil ujian tidak ditemukan.");
 
-      const [access] = await tx
-        .select({ id: userAccess.id })
-        .from(userAccess)
-        .where(and(
-          eq(userAccess.userId, session.user.id),
-          eq(userAccess.packageId, attempt.packageId),
-        ))
-        .limit(1);
+      const hasAccess = await hasTryoutPackageAccess(session.user.id, attempt.packageId, tx);
 
-      if (!access) throw new Error("Akun ini tidak memiliki akses ke paket ujian.");
+      if (!hasAccess) throw new Error("Akun ini tidak memiliki akses ke paket ujian.");
 
       const dbQuestions = await tx
         .select({ id: questions.id, kategori: questions.kategori, pilihan: questions.pilihan })

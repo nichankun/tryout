@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Package,
+  ShieldCheck,
   UserRound,
 } from "lucide-react";
 import {
@@ -49,6 +50,7 @@ interface DashboardSidebarProps {
   userName: string;
   userEmail: string;
   userImage?: string | null;
+  isAdmin?: boolean;
 }
 
 function getActiveItem(pathname: string): NavItemId {
@@ -58,7 +60,7 @@ function getActiveItem(pathname: string): NavItemId {
   return "overview";
 }
 
-export function DashboardSidebar({ userName, userEmail, userImage }: DashboardSidebarProps) {
+export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = false }: DashboardSidebarProps) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
   const activeItem = getActiveItem(pathname);
@@ -154,7 +156,9 @@ export function DashboardSidebar({ userName, userEmail, userImage }: DashboardSi
               </Avatar>
               <span className="min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
                 <span className="block truncate text-sm font-semibold">{userName}</span>
-                <span className="block text-[11px] font-medium text-white/55 md:text-[10px]">Akun peserta</span>
+                <span className="block text-[11px] font-medium text-white/55 md:text-[10px]">
+                  {isAdmin ? "Akun admin" : "Akun peserta"}
+                </span>
               </span>
               <ChevronDown className="size-4 text-white/70 group-data-[collapsible=icon]:hidden" aria-hidden="true" />
             </SidebarMenuButton>
@@ -167,6 +171,14 @@ export function DashboardSidebar({ userName, userEmail, userImage }: DashboardSi
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-purple-100" />
               </>
+            ) : null}
+            {isAdmin ? (
+              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
+                <Link href="/admin">
+                  <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+                  Panel Admin
+                </Link>
+              </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem
               variant="destructive"

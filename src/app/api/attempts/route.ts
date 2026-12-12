@@ -3,7 +3,8 @@ import { and, eq, gt, lte } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { tryoutAttemptAnswers, tryoutAttempts, questions, userAccess } from "@/db/database/schema";
+import { tryoutAttemptAnswers, tryoutAttempts, questions } from "@/db/database/schema";
+import { hasTryoutPackageAccess } from "@/lib/authz";
 import { TIMER_CONFIG } from "@/types/tryout";
 import { consumeAccountRateLimit } from "@/lib/security/rate-limit";
 import { isTrustedRequestOrigin } from "@/lib/security/request-origin";
@@ -56,18 +57,15 @@ export async function POST(request: Request) {
   }
 
   const { packageId } = parsed.data;
-  const [access, firstQuestion] = await Promise.all([
-    db.query.userAccess.findFirst({
-      where: and(eq(userAccess.userId, session.user.id), eq(userAccess.packageId, packageId)),
-      columns: { id: true },
-    }),
+  const [hasAccess, firstQuestion] = await Promise.all([
+    hasTryoutPackageAccess(session.user.id, packageId),
     db.query.questions.findFirst({
       where: eq(questions.packageId, packageId),
       columns: { id: true },
     }),
   ]);
 
-  if (!access) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  if (!hasAccess) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   if (!firstQuestion) return NextResponse.json({ error: "NO_QUESTIONS" }, { status: 404 });
 
   const now = new Date();

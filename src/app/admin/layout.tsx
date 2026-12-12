@@ -7,7 +7,10 @@
  */
 
 import type { Metadata } from "next";
+import Link from "next/link";
+import { LayoutDashboard } from "lucide-react";
 import { requireAdminPageAccess } from "@/lib/authz";
+import { Button } from "@/components/ui/button";
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -43,9 +46,15 @@ export default async function AdminLayout({ children, modal }: AdminLayoutProps)
         <SidebarInset className="bg-background text-foreground antialiased flex flex-col min-h-screen">
           
           {/* ── 2. HEADER INTERFACES CONTROL (Sticky Top Navigation) ── */}
-          <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-card px-4 md:px-6 sticky top-0 z-10 shadow-sm transition-colors">
+          <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-4 md:px-6 sticky top-0 z-10 shadow-sm transition-colors">
             {/* Tombol Pemicu Buka/Tutup Hambatan Sidebar */}
             <SidebarTrigger className="-ml-2 text-muted-foreground hover:text-foreground cursor-pointer transition-colors" />
+            <Button asChild variant="outline" size="sm" className="gap-2 rounded-xl">
+              <Link href="/dashboard">
+                <LayoutDashboard className="h-4 w-4" aria-hidden />
+                <span>Dashboard Peserta</span>
+              </Link>
+            </Button>
           </header>
 
           {/* ── 3. MAIN AREA WORKSPACE INJECTOR ── */}

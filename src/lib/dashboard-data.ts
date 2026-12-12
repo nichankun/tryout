@@ -1,13 +1,17 @@
 import { asc, count, desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db";
 import { questions, tryoutHistories, tryoutPackages, userAccess } from "@/db/database/schema";
+import { isAdminUser } from "@/lib/authz";
 import { TIMER_CONFIG } from "@/types/tryout";
 
 export async function getDashboardTryoutData(userId: string) {
-  const accessList = await db.query.userAccess.findMany({
-    where: eq(userAccess.userId, userId),
-    columns: { packageId: true },
-  });
+  const [accessList, isAdmin] = await Promise.all([
+    db.query.userAccess.findMany({
+      where: eq(userAccess.userId, userId),
+      columns: { packageId: true },
+    }),
+    isAdminUser(userId),
+  ]);
   const unlockedIds = new Set(accessList.map((access) => access.packageId));
   const packageVisibility = unlockedIds.size > 0
     ? or(
@@ -55,7 +59,7 @@ export async function getDashboardTryoutData(userId: string) {
       durasiMenit: durationMinutes,
       harga: pkg.price,
       hargaNormal: pkg.originalPrice,
-      isUnlocked: unlockedIds.has(pkg.id),
+      isUnlocked: isAdmin || unlockedIds.has(pkg.id),
       isAvailable: true,
       lastHistory: pkg.histories[0] ?? null,
     }));

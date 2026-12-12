@@ -10,9 +10,10 @@ import { PackageQuestionsTable } from "@/components/admin/package-questions-tabl
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { DeleteAllQuestionsButton } from "@/components/admin/delete-all-questions-button";
-import { Plus, BookOpen, Coins, UploadCloud, TriangleAlert } from "lucide-react";
+import { Plus, BookOpen, Coins, UploadCloud, TriangleAlert, Play } from "lucide-react";
 import Link from "next/link";
 import { requireAdminPageAccess } from "@/lib/authz";
+import { sortQuestionsByCategoryOrder } from "@/lib/constants/question-categories";
 
 interface AdminPackageDetailPageProps {
   params: Promise<{ id: string }>;
@@ -38,8 +39,8 @@ export default async function AdminPackageDetailPage({ params }: AdminPackageDet
     notFound();
   }
 
-  // 2. Ambil semua daftar soal yang terikat dengan paket ini
-  const questionsData = await db
+  // 2. Ambil semua daftar soal yang terikat dengan paket ini (urut resmi TWK -> TIU -> TKP)
+  const rawQuestionsData = await db
     .select({
       id: questions.id,
       kategori: questions.kategori,
@@ -52,6 +53,7 @@ export default async function AdminPackageDetailPage({ params }: AdminPackageDet
     .from(questions)
     .where(eq(questions.packageId, packageId))
     .orderBy(asc(questions.id));
+  const questionsData = sortQuestionsByCategoryOrder(rawQuestionsData);
   const legacyGeneratorCount = questionsData.filter((question) => question.isFigural && !question.imageUrl).length;
 
   return (
@@ -70,7 +72,18 @@ export default async function AdminPackageDetailPage({ params }: AdminPackageDet
         </div>
 
         {/* Tombol pemicu navigasi aksi */}
-        <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {questionsData.length > 0 && (
+            <Link
+              href={`/tryout/${packageId}`}
+              className="flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-4 text-sm font-semibold text-emerald-700 shadow-sm transition-colors hover:bg-emerald-600/20 dark:text-emerald-400"
+            >
+              <Play className="h-4 w-4 shrink-0 fill-current" />
+              <span className="hidden sm:inline">Uji Simulasi</span>
+              <span className="sm:hidden">Simulasi</span>
+            </Link>
+          )}
+
           {/* Tombol Import Massal */}
           <Link
             href={`/admin/packages/${packageId}/import`}

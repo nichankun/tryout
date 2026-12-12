@@ -8,8 +8,10 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { z } from "zod";
 import { db } from "@/db";
-import { questions, userAccess } from "@/db/database/schema";
-import { eq, and } from "drizzle-orm";
+import { questions } from "@/db/database/schema";
+import { asc, eq } from "drizzle-orm";
+import { hasTryoutPackageAccess } from "@/lib/authz";
+import { sortQuestionsByCategoryOrder } from "@/lib/constants/question-categories";
 import { consumeAccountRateLimit } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -70,13 +72,11 @@ export async function GET(request: Request) {
 
   try {
     // 3. PARALLEL FETCHING: Cek Akses & Tarik Soal
-    const [access, dataSoal] = await Promise.all([
-      db.query.userAccess.findFirst({
-        where: and(eq(userAccess.userId, session.user.id), eq(userAccess.packageId, volumeId)),
-        columns: { id: true }
-      }),
+    const [hasAccess, dataSoal] = await Promise.all([
+      hasTryoutPackageAccess(session.user.id, volumeId),
       db.query.questions.findMany({
         where: eq(questions.packageId, volumeId),
+        orderBy: [asc(questions.id)],
         columns: {
           id: true,
           kategori: true,
@@ -89,7 +89,7 @@ export async function GET(request: Request) {
       })
     ]);
 
-    if (!access) {
+    if (!hasAccess) {
       return NextResponse.json({ error: API_ERRORS.forbidden }, { status: 403 });
     }
 
@@ -99,7 +99,7 @@ export async function GET(request: Request) {
 
     // 4. Sanitasi Data (Anti-Cheat)
     // Menggunakan safeParse agar tidak crash jika ada data JSON yang tidak sesuai
-    const soalSanitized = dataSoal.map((soal) => {
+    const soalSanitized = sortQuestionsByCategoryOrder(dataSoal).map((soal) => {
       const parsed = PilihanSchema.safeParse(soal.pilihan);
       const daftarPilihan = parsed.success ? parsed.data : [];
 

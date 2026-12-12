@@ -26,6 +26,7 @@ import {
   CreditCard, 
   Settings, 
   ScrollText,
+  ExternalLink,
   LogOut // 👈 Ditambahkan untuk ikon keluar
 } from "lucide-react";
 import Link from "next/link";
@@ -121,9 +122,23 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* ── FOOTER: Informasi Hak Cipta & Tombol Akses Keluar Akun ── */}
+      {/* ── FOOTER: Pintasan Dashboard, Akses Keluar Akun & Hak Cipta ── */}
       <SidebarFooter className="p-2 border-t border-border gap-2">
         <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              tooltip="Dashboard Peserta"
+              className="cursor-pointer transition-colors w-full"
+            >
+              <Link href="/dashboard">
+                <ExternalLink className="w-5 h-5 shrink-0" aria-hidden />
+                <span className="group-data-[collapsible=icon]:hidden font-medium">
+                  Dashboard Peserta
+                </span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip={BRAND_CONFIG.logoutLabel}

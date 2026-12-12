@@ -1,13 +1,15 @@
 import "server-only";
 
+import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { users } from "@/db/database/schema";
-import { eq } from "drizzle-orm";
+import { userAccess, users } from "@/db/database/schema";
 
-export async function getDatabaseRole(userId: string) {
-  const [user] = await db
+type QueryableDb = Pick<typeof db, "select">;
+
+export async function getDatabaseRole(userId: string, database: QueryableDb = db) {
+  const [user] = await database
     .select({ role: users.role })
     .from(users)
     .where(eq(users.id, userId))
@@ -16,11 +18,35 @@ export async function getDatabaseRole(userId: string) {
   return user?.role ?? null;
 }
 
+/** Checks whether the user currently holds the ADMIN role in the database. */
+export async function isAdminUser(userId: string, database: QueryableDb = db) {
+  return (await getDatabaseRole(userId, database)) === "ADMIN";
+}
+
+/**
+ * Checks whether a user can access a tryout simulation package via purchase/enrollment
+ * or via an ADMIN role (allowing admins to preview paid packages without altering prices).
+ */
+export async function hasTryoutPackageAccess(
+  userId: string,
+  packageId: number,
+  database: QueryableDb = db,
+) {
+  const [access] = await database
+    .select({ id: userAccess.id })
+    .from(userAccess)
+    .where(and(eq(userAccess.userId, userId), eq(userAccess.packageId, packageId)))
+    .limit(1);
+
+  if (access) return true;
+  return isAdminUser(userId, database);
+}
+
 export async function hasAdminAccess() {
   const session = await auth();
   if (!session?.user?.id) return false;
 
-  return (await getDatabaseRole(session.user.id)) === "ADMIN";
+  return isAdminUser(session.user.id);
 }
 
 export async function requireAdminAccess() {
