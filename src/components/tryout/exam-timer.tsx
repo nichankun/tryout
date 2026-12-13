@@ -41,13 +41,13 @@ export const ExamTimer = React.memo(({ initialTimeLeft, isDisabled, onExpire }: 
     <div
       role="timer"
       aria-label={`Sisa waktu ${minutes} menit ${seconds} detik`}
-      className={`flex items-center gap-2.5 rounded-lg border-2 px-4 py-1.5 font-mono text-sm font-semibold tracking-wider shadow-sm transition-all ${
+      className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-semibold tracking-wider tabular-nums shadow-xs transition-all md:gap-2 md:px-3 md:text-sm ${
         isWarning
           ? "animate-pulse border-destructive bg-destructive/10 text-destructive shadow-destructive/20"
           : "border-primary/40 bg-primary/10 text-primary"
       }`}
     >
-      <Clock className={`h-4 w-4 ${isWarning ? "animate-bounce" : ""}`} aria-hidden />
+      <Clock className={`h-3.5 w-3.5 ${isWarning ? "animate-bounce" : ""}`} aria-hidden />
       <span>{minutes}:{seconds}</span>
     </div>
   );

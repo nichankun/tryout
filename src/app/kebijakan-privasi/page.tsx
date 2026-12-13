@@ -19,11 +19,11 @@ export default function PrivacyPolicyPage() {
     >
       <section>
         <h2 className="text-lg font-semibold">1. Data yang kami gunakan</h2>
-        <p>Kami menggunakan data akun seperti nama, alamat email, foto profil dari Google bila kamu memilih login Google, dan kata sandi yang disimpan dalam bentuk hash. Untuk menjalankan layanan, kami juga memproses paket yang dimiliki, jawaban dan skor tryout, waktu sesi, serta data pesanan dan konfirmasi pembayaran. Nama, email, dan nomor telepon yang kamu masukkan saat checkout digunakan untuk bukti transaksi dan bantuan pelanggan. Untuk membatasi percobaan login, pendaftaran, permintaan soal, dan unggahan berulang, sistem membuat penanda berkunci dari alamat jaringan dan akun; alamat jaringan mentah tidak disimpan dalam tabel pembatasan permintaan.</p>
+        <p>Kami menggunakan data akun seperti nama, alamat email, foto profil dari Google bila kamu memilih login Google, dan kata sandi yang disimpan dalam bentuk terenkripsi (hash). Untuk menjalankan layanan, kami juga memproses paket yang dimiliki, jawaban dan skor tryout, waktu sesi, serta data pesanan dan konfirmasi pembayaran. Nama, email, dan nomor telepon yang kamu masukkan saat checkout digunakan untuk bukti transaksi dan bantuan pelanggan. Untuk melindungi sistem dari percobaan masuk, pendaftaran, dan unggahan berulang yang mencurigakan, sistem menyimpan penanda keamanan sementara tanpa menyimpan alamat IP mentah secara permanen.</p>
       </section>
       <section>
         <h2 className="text-lg font-semibold">2. Tujuan pemrosesan</h2>
-        <p>Data digunakan untuk membuat dan mengamankan akun, memberikan akses paket, menyimpan jawaban dan hasil latihan, memproses transaksi, mengirim verifikasi atau pemulihan akun, membatasi penyalahgunaan, memenuhi kewajiban pencatatan transaksi, dan menanggapi pertanyaan atau pengaduan. Penanda pembatasan permintaan disimpan sementara dan dibersihkan otomatis setelah 24 jam tidak diperbarui.</p>
+        <p>Data digunakan untuk membuat dan mengamankan akun, memberikan akses paket, menyimpan jawaban dan hasil latihan, memproses transaksi, mengirim verifikasi atau pemulihan akun, membatasi penyalahgunaan, memenuhi kewajiban pencatatan transaksi, dan menanggapi pertanyaan atau pengaduan. Penanda pembatasan keamanan disimpan sementara dan dibersihkan otomatis setelah 24 jam tidak diperbarui.</p>
       </section>
       <section>
         <h2 className="text-lg font-semibold">3. Penyedia layanan</h2>
@@ -39,7 +39,7 @@ export default function PrivacyPolicyPage() {
       </section>
       <section>
         <h2 className="text-lg font-semibold">6. Cookie dan keamanan</h2>
-        <p>Cookie sesi digunakan untuk menjaga autentikasi dan cookie preferensi digunakan untuk menyimpan pilihan tampilan sidebar. Kami menerapkan kontrol akses, pembatasan akses admin, dan pengamanan yang sesuai untuk melindungi data. Tidak ada sistem yang dapat menjamin keamanan mutlak; jika terjadi insiden yang berdampak pada data pribadi, kami akan menindaklanjuti dan memberi pemberitahuan sesuai ketentuan yang berlaku.</p>
+        <p>Cookie sesi digunakan untuk menjaga autentikasi dan cookie preferensi digunakan untuk menyimpan pilihan tampilan antarmuka aplikasi. Kami menerapkan kontrol akses, pembatasan akses admin, dan pengamanan yang sesuai untuk melindungi data. Tidak ada sistem yang dapat menjamin keamanan mutlak; jika terjadi insiden yang berdampak pada data pribadi, kami akan menindaklanjuti dan memberi pemberitahuan sesuai ketentuan yang berlaku.</p>
       </section>
       <section>
         <h2 className="text-lg font-semibold">7. Perubahan kebijakan</h2>

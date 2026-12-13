@@ -26,7 +26,6 @@ const API_ROUTES = {
   paymentEndpoint: "/api/payment",
   termsAndConditions: "/syarat-ketentuan",
   privacyPolicy: "/kebijakan-privasi",
-  refundPolicy: "/kebijakan-refund",
   confirmationRedirect: (volId: number, orderId: string) => `/checkout/${volId}/konfirmasi?orderId=${orderId}`,
 } as const;
 
@@ -363,7 +362,7 @@ export function CheckoutForm({
               {TEXT_CONTENT.termsAgreementSuffix}
             </p>
             <p className="text-center text-xs text-muted-foreground">
-              Baca juga <Link href={API_ROUTES.privacyPolicy} className="underline underline-offset-2">Kebijakan Privasi</Link> dan <Link href={API_ROUTES.refundPolicy} className="underline underline-offset-2">Kebijakan Refund</Link>.
+              Baca juga <Link href={API_ROUTES.privacyPolicy} className="underline underline-offset-2">Kebijakan Privasi</Link>.
             </p>
           </form>
         </CardContent>

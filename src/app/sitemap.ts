@@ -5,7 +5,6 @@ const publicPaths = [
   "/",
   "/bantuan",
   "/kebijakan-privasi",
-  "/kebijakan-refund",
   "/syarat-ketentuan",
 ] as const;
 

@@ -5,12 +5,10 @@ import {
   ArrowRight,
   BookOpenCheck,
   ChartNoAxesColumnIncreasing,
+  CheckCircle2,
   Clock3,
   Layers,
   Target,
-  CircleUserRound,
-  House,
-  ListChecks,
 } from "lucide-react";
 import { db } from "@/db";
 import { questions, tryoutPackages } from "@/db/database/schema";
@@ -118,6 +116,7 @@ export default async function HomePage() {
     .select({
       id: tryoutPackages.id,
       title: tryoutPackages.title,
+      description: tryoutPackages.description,
       price: tryoutPackages.price,
       originalPrice: tryoutPackages.originalPrice,
       questionCount: count(questions.id),
@@ -125,7 +124,13 @@ export default async function HomePage() {
     .from(tryoutPackages)
     .leftJoin(questions, eq(questions.packageId, tryoutPackages.id))
     .where(eq(tryoutPackages.isActive, true))
-    .groupBy(tryoutPackages.id, tryoutPackages.title, tryoutPackages.price, tryoutPackages.originalPrice)
+    .groupBy(
+      tryoutPackages.id,
+      tryoutPackages.title,
+      tryoutPackages.description,
+      tryoutPackages.price,
+      tryoutPackages.originalPrice,
+    )
     .orderBy(asc(tryoutPackages.id));
   const availablePackages = packageStats.filter((pkg) => pkg.questionCount > 0);
 
@@ -137,14 +142,31 @@ export default async function HomePage() {
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
-      <main className="min-h-screen overflow-hidden bg-background pb-[calc(4.75rem+env(safe-area-inset-bottom))] text-foreground lg:pb-0">
+      <main className="min-h-screen overflow-hidden bg-background text-foreground">
       <Link
         href="#paket"
         className="sr-only z-50 rounded-md bg-white px-4 py-3 font-semibold text-purple-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         Langsung ke paket latihan
       </Link>
-      <section id="beranda" className="relative isolate min-h-[100svh] scroll-mt-16 overflow-hidden bg-[radial-gradient(ellipse_at_70%_48%,rgba(107,174,222,0.13),transparent_52%),linear-gradient(115deg,#fbfdff_0%,#f3f8fd_64%,#edf5fc_100%)] sm:min-h-[760px] lg:min-h-[100svh]">
+      <section id="beranda" className="relative isolate min-h-[100svh] scroll-mt-16 overflow-hidden bg-[radial-gradient(ellipse_at_78%_38%,rgba(59,130,246,0.16),transparent_52%),radial-gradient(ellipse_at_14%_18%,rgba(125,211,252,0.14),transparent_46%),radial-gradient(ellipse_at_64%_85%,rgba(66,191,160,0.12),transparent_48%),linear-gradient(125deg,#fbfdff_0%,#f1f7fe_58%,#e9f3fc_100%)] sm:min-h-[760px] lg:min-h-[100svh]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(rgba(14,75,127,0.085)_1.2px,transparent_1.2px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_70%_70%_at_76%_48%,#000_25%,transparent_80%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-[6%] top-[10%] -z-10 hidden h-[88%] w-[64%] opacity-35 mix-blend-multiply lg:block"
+        >
+          <Image
+            src="/hero-ribbon-blue.png"
+            alt=""
+            fill
+            sizes="64vw"
+            className="hero-ribbon-art object-contain object-right"
+          />
+        </div>
+
         <header className="relative z-20 mx-auto flex h-16 w-full items-center justify-between px-5 pt-0 sm:h-[clamp(5.25rem,7.4vw,7.75rem)] sm:px-10 sm:pt-[clamp(2rem,2.6vw,2.75rem)] lg:px-[5.4vw]">
           <Link href="/" className="relative inline-flex items-center" aria-label="ASNPedia, beranda">
             <BrandLogo
@@ -155,54 +177,136 @@ export default async function HomePage() {
           </Link>
           <Link
             href="/login"
-            className="inline-flex h-11 items-center rounded-full border border-purple-200/80 bg-white/75 px-5 text-sm font-bold text-purple-950 shadow-sm backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:px-6"
+            className="inline-flex h-10 items-center rounded-full border border-purple-200/80 bg-white/85 px-5 text-sm font-bold text-purple-950 shadow-sm backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:h-11 sm:px-6"
           >
             Masuk
           </Link>
         </header>
 
-        <div className="pointer-events-none absolute inset-x-0 top-[clamp(5.25rem,7.4vw,7.75rem)] bottom-0 z-0 hidden overflow-hidden lg:block" aria-hidden="true">
-          <Image
-            src="/hero-ribbon-blue.png"
-            alt=""
-            fill
-            preload
-            sizes="84vw"
-            className="hero-ribbon-art object-contain object-right"
-          />
-        </div>
+        <div className="relative z-10 mx-auto flex min-h-[calc(100svh_-_4rem)] w-full items-center px-5 pb-10 pt-4 sm:min-h-[calc(760px_-_clamp(5.25rem,7.4vw,7.75rem))] sm:px-10 sm:pb-12 sm:pt-6 lg:min-h-[calc(100svh_-_7.4vw)] lg:px-[5.4vw] lg:pb-14 lg:pt-2">
+          <div className="grid w-full items-center gap-6 sm:gap-8 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.08fr)] lg:gap-10 xl:gap-14">
+            <div className="max-w-[560px] xl:max-w-[610px]">
+              <p className="mb-[clamp(1rem,1.5vw,1.65rem)] flex items-center gap-[clamp(0.75rem,1.2vw,1.25rem)] text-[clamp(0.78rem,0.92vw,0.95rem)] font-bold uppercase tracking-[0.14em] text-purple-900">
+                <span aria-hidden="true" className="h-[clamp(0.375rem,0.55vw,0.5625rem)] w-[clamp(2.5rem,3.8vw,4rem)] rounded-full bg-purple-400" />
+                SIMULASI CAT · SKD CPNS
+              </p>
 
-        <div className="relative z-10 mx-auto flex min-h-[calc(100svh_-_4rem)] w-full flex-col px-5 pb-6 pt-6 sm:min-h-[calc(760px_-_clamp(5.25rem,7.4vw,7.75rem))] sm:px-10 sm:pb-12 sm:pt-12 lg:min-h-[calc(100svh_-_7.4vw)] lg:px-[5.4vw] lg:pb-20 lg:pt-[4.2vw]">
-          <div className="max-w-[760px]">
-            <p className="mb-[clamp(1.25rem,1.9vw,2rem)] flex items-center gap-[clamp(0.75rem,1.2vw,1.25rem)] text-[clamp(0.8rem,0.95vw,1rem)] font-bold uppercase tracking-[0.14em] text-purple-900">
-              <span aria-hidden="true" className="h-[clamp(0.375rem,0.55vw,0.5625rem)] w-[clamp(2.75rem,4.2vw,4.375rem)] rounded-full bg-purple-400" />
-              SKD CPNS
-            </p>
+              <h1 className="text-[clamp(2.1rem,3.1vw,3.5rem)] font-extrabold leading-[1.1] tracking-[-0.04em] text-purple-950">
+                <span className="block">Siapkan Diri Tembus</span>
+                <span className="mt-1.5 block pb-[0.08em] bg-gradient-to-r from-[#0E4B7F] via-[#1769AA] to-[#2B86CF] bg-clip-text text-transparent">
+                  SKD CPNS Lebih Terarah.<span aria-hidden="true" className="hero-caret ml-[0.12em] inline-block h-[0.88em] w-[3px] translate-y-[0.08em] bg-[#1D84D1] align-baseline shadow-[0_0_13px_3px_rgba(29,132,209,0.55)] sm:w-1" />
+                </span>
+              </h1>
 
-            <h1 className="text-[clamp(2rem,2.65vw,3rem)] font-bold leading-[1.12] tracking-[-0.035em] text-purple-950">
-              <span className="block">Tryout SKD CPNS</span>
-              <span className="mt-1 block pb-[0.08em] bg-gradient-to-r from-[#0E4B7F] via-[#1769AA] to-[#3D8DCE] bg-clip-text text-transparent">
-                lebih terarah.<span aria-hidden="true" className="hero-caret ml-[0.12em] inline-block h-[0.88em] w-[3px] translate-y-[0.08em] bg-[#1D84D1] align-baseline shadow-[0_0_13px_3px_rgba(29,132,209,0.55)] sm:w-1" />
-              </span>
-            </h1>
+              <p className="mt-5 max-w-[33rem] text-base font-normal leading-7 text-purple-950/85 sm:text-[clamp(1rem,1.15vw,1.125rem)] sm:leading-relaxed">
+                Latihan tryout CAT berbasis waktu untuk TWK, TIU, dan TKP dengan soal terkurasi, skor otomatis, dan pembahasan tiap soal agar persiapanmu menuju ASN makin matang.
+              </p>
 
-            <p className="mt-5 max-w-xl text-base font-normal leading-7 text-purple-950 sm:text-[clamp(1rem,1.2vw,1.125rem)] sm:leading-relaxed">
-              Satu paket lengkap. Progres yang jelas.
-            </p>
+              <div className="mt-6 sm:mt-8">
+                <Button asChild className="h-12 w-full max-w-[20rem] rounded-xl bg-primary px-7 text-base font-semibold text-primary-foreground shadow-[0_14px_30px_-12px_rgba(13,77,129,0.75)] transition-all hover:-translate-y-0.5 hover:bg-purple-700 sm:h-[clamp(3.15rem,3.5vw,3.6rem)] sm:w-auto sm:min-w-[13rem] sm:rounded-xl sm:text-[clamp(1rem,1.05vw,1.125rem)]">
+                  <Link href="#paket">
+                    Lihat paket
+                    <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
+                  </Link>
+                </Button>
+              </div>
 
-            <Button asChild className="mt-6 h-12 w-full max-w-[20rem] rounded-xl bg-primary px-5 text-base font-semibold text-primary-foreground shadow-[0_12px_28px_-14px_rgba(13,77,129,0.72)] transition-all hover:-translate-y-0.5 hover:bg-purple-700 sm:mt-7 sm:h-[clamp(3rem,3.4vw,3.5rem)] sm:w-[clamp(10rem,13vw,15rem)] sm:rounded-xl sm:px-5 sm:text-[clamp(1rem,1.05vw,1.125rem)]">
-              <Link href="#paket">Lihat paket</Link>
-            </Button>
-          </div>
+              <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-purple-950/75 sm:mt-6 sm:text-sm">
+                <span className="inline-flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5 text-primary" aria-hidden />
+                  110 Soal TWK·TIU·TKP
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock3 className="h-3.5 w-3.5 text-primary" aria-hidden />
+                  Timer 100 Menit
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <ChartNoAxesColumnIncreasing className="h-3.5 w-3.5 text-primary" aria-hidden />
+                  Skor &amp; Pembahasan
+                </span>
+              </p>
+            </div>
 
-          <div className="relative mt-7 h-[190px] w-full sm:mt-10 sm:h-[230px] lg:hidden" aria-hidden="true">
-            <Image
-              src="/hero-ribbon-blue.png"
-              alt=""
-              fill
-              sizes="100vw"
-              className="hero-ribbon-art object-contain object-right"
-            />
+            <div className="relative mx-auto w-full max-w-[580px] pb-16 pt-3 sm:max-w-[640px] sm:pb-8 sm:pt-4 lg:max-w-none">
+              {/* Mobile/Tablet sweeping ribbon behind floating character (desktop uses full-section ribbon) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-4 bottom-[14%] top-[10%] -z-10 opacity-45 mix-blend-multiply lg:hidden"
+              >
+                <Image
+                  src="/hero-ribbon-blue.png"
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  className="hero-ribbon-art object-contain object-center"
+                />
+              </div>
+              {/* Soft radiant stage behind floating character */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[12%] right-[8%] top-[10%] bottom-[12%] -z-10 rounded-full bg-[radial-gradient(circle_at_52%_48%,rgba(59,130,246,0.22),rgba(125,211,252,0.14)_45%,transparent_72%)] blur-2xl"
+              />
+              {/* Soft ambient elliptical ground shadow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-[13%] left-[10%] right-[8%] h-6 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(14,75,127,0.2)_0%,transparent_70%)] blur-[2px] sm:bottom-[7%] sm:h-9"
+              />
+
+              {/* Frameless transparent 3D student & tablet illustration */}
+              <div className="relative aspect-[4/3] w-full">
+                <Image
+                  src="/hero-student-floating.png"
+                  alt="Peserta CPNS berlatih simulasi CAT SKD menggunakan tablet dan buku catatan"
+                  fill
+                  preload
+                  sizes="(max-width: 1023px) 94vw, 50vw"
+                  className="object-contain object-center drop-shadow-[0_18px_28px_rgba(14,75,127,0.12)]"
+                />
+              </div>
+
+              {/* Floating live CAT timer card in open top-left sky */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 top-0 z-20 rounded-xl border border-white/95 bg-white/92 px-3 py-2 shadow-[0_16px_36px_-14px_rgba(14,75,127,0.26)] ring-1 ring-purple-200/70 backdrop-blur-md sm:top-1 sm:rounded-2xl sm:px-4 sm:py-2.5 lg:left-2 lg:top-2"
+              >
+                <div className="flex items-center gap-2 sm:gap-2.5">
+                  <span className="flex h-2 w-2 rounded-full bg-teal-500 shadow-[0_0_10px_2px_rgba(66,191,160,0.55)] sm:h-2.5 sm:w-2.5" />
+                  <span className="text-[0.6rem] font-bold uppercase tracking-[0.12em] text-purple-900 sm:text-[0.68rem]">Mode CAT Aktif</span>
+                </div>
+                <div className="mt-0.5 flex items-baseline gap-2 sm:mt-1 sm:gap-2.5">
+                  <span className="font-mono text-sm font-extrabold tabular-nums tracking-tight text-purple-950 sm:text-lg">98:42</span>
+                  <span className="text-[0.65rem] font-medium text-muted-foreground sm:text-xs">TWK · TIU · TKP</span>
+                </div>
+              </div>
+
+              {/* Floating score & discussion card cleanly anchored bottom-right */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-1 right-0 z-20 w-[216px] rounded-xl border border-white/95 bg-white/94 p-2.5 shadow-[0_20px_42px_-14px_rgba(14,75,127,0.28)] ring-1 ring-purple-200/75 backdrop-blur-md sm:bottom-0 sm:right-1 sm:w-[238px] sm:rounded-2xl sm:p-3.5 lg:right-3"
+              >
+                <div className="flex items-center justify-between gap-2 whitespace-nowrap">
+                  <span className="text-[0.68rem] font-bold text-purple-950 sm:text-xs">Skor &amp; Pembahasan</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-teal-50 px-1.5 py-0.5 text-[0.6rem] font-bold text-teal-700 sm:px-2 sm:text-[0.68rem]">
+                    <CheckCircle2 className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                    Otomatis
+                  </span>
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-1.5 text-[0.62rem] sm:mt-2.5 sm:gap-2 sm:text-[0.68rem]">
+                  <div className="rounded-md bg-purple-50/90 px-1.5 py-1 sm:rounded-lg sm:px-2 sm:py-1.5">
+                    <span className="block font-semibold text-purple-900/75">TWK</span>
+                    <span className="mt-0.5 block h-1 w-4/5 rounded-full bg-primary sm:h-1.5" />
+                  </div>
+                  <div className="rounded-md bg-purple-50/90 px-1.5 py-1 sm:rounded-lg sm:px-2 sm:py-1.5">
+                    <span className="block font-semibold text-purple-900/75">TIU</span>
+                    <span className="mt-0.5 block h-1 w-full rounded-full bg-[#2B86CF] sm:h-1.5" />
+                  </div>
+                  <div className="rounded-md bg-teal-50/90 px-1.5 py-1 sm:rounded-lg sm:px-2 sm:py-1.5">
+                    <span className="block font-semibold text-teal-800/80">TKP</span>
+                    <span className="mt-0.5 block h-1 w-11/12 rounded-full bg-teal-500 sm:h-1.5" />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -322,7 +426,7 @@ export default async function HomePage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="mx-0 mt-8 grid items-stretch gap-4 sm:-mx-[1.1vw] sm:mt-[clamp(2.5rem,5vw,5rem)] sm:gap-6 md:grid-cols-2 xl:grid-cols-3 xl:gap-[1.5vw]">
+            <div className="mx-0 mt-8 grid items-stretch gap-4 sm:-mx-[1.1vw] sm:mt-[clamp(2.5rem,5vw,5rem)] sm:gap-6 md:max-lg:grid-cols-2 lg:grid-cols-3 xl:gap-[1.5vw]">
               {availablePackages.map((pkg, index) => {
                 const cover = landingPackageCovers[index % landingPackageCovers.length];
                 const volumeTitle = pkg.title.match(/^volume\s*(\d+)$/i);
@@ -330,6 +434,7 @@ export default async function HomePage() {
                   ? `Volume ${volumeTitle[1].padStart(2, "0")}`
                   : pkg.title;
                 const discountPercentage = getDiscountPercentage(pkg.price, pkg.originalPrice);
+                const shortDesc = pkg.description?.trim();
 
                 return (
                   <Card
@@ -341,7 +446,7 @@ export default async function HomePage() {
                         src={cover.image}
                         alt={cover.alt}
                         fill
-                        sizes="(max-width: 768px) 92vw, (max-width: 1279px) 45vw, 30vw"
+                        sizes="(max-width: 768px) 92vw, (max-width: 1023px) 45vw, 30vw"
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
                       />
                     </div>
@@ -353,6 +458,11 @@ export default async function HomePage() {
                       <span className="mt-3 inline-flex w-fit items-center rounded-full bg-purple-100 px-3 py-1.5 text-sm font-semibold leading-none text-primary">
                         TWK <span className="mx-2 text-purple-300">·</span> TIU <span className="mx-2 text-purple-300">·</span> TKP
                       </span>
+                      {shortDesc && (
+                        <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-muted-foreground">
+                          {shortDesc}
+                        </p>
+                      )}
                     </CardHeader>
 
                     <CardContent className="mt-5 px-6 pb-0 sm:px-8">
@@ -439,34 +549,12 @@ export default async function HomePage() {
           <nav className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-purple-950" aria-label="Kebijakan dan bantuan">
             <Link className="transition-colors hover:text-primary" href="/syarat-ketentuan">Syarat dan ketentuan</Link>
             <Link className="transition-colors hover:text-primary" href="/kebijakan-privasi">Privasi</Link>
-            <Link className="transition-colors hover:text-primary" href="/kebijakan-refund">Refund</Link>
             <Link className="transition-colors hover:text-primary" href="/bantuan">Bantuan</Link>
           </nav>
           <p className="shrink-0 text-sm text-slate-400">© {new Date().getFullYear()} ASNPedia</p>
         </div>
       </footer>
       </main>
-      <nav
-        aria-label="Navigasi utama"
-        className="fixed inset-x-0 bottom-0 z-50 grid h-[calc(4.75rem+env(safe-area-inset-bottom))] grid-cols-4 border-t border-purple-100 bg-white/95 px-2 pt-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(14,54,86,0.08)] backdrop-blur-xl lg:hidden"
-      >
-        <a href="#beranda" className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold text-purple-900 active:bg-purple-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <House className="h-5 w-5" aria-hidden="true" />
-          <span>Beranda</span>
-        </a>
-        <a href="#cara-kerja" className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold text-purple-900 active:bg-purple-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <ListChecks className="h-5 w-5" aria-hidden="true" />
-          <span>Alur</span>
-        </a>
-        <a href="#paket" className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold text-purple-900 active:bg-purple-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
-          <span>Paket</span>
-        </a>
-        <Link href="/login" className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold text-purple-900 active:bg-purple-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <CircleUserRound className="h-5 w-5" aria-hidden="true" />
-          <span>Akun</span>
-        </Link>
-      </nav>
     </>
   );
 }

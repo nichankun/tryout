@@ -31,8 +31,8 @@ export default function TermsPage() {
         <p>Judul, isi, jumlah soal, durasi, harga, dan batas akses ditampilkan sebelum pesanan dibuat. Akses diberikan setelah pembayaran dikonfirmasi atau saat paket gratis diambil. Simulasi yang sudah dimulai mengikuti waktu sesi yang tampil di aplikasi. Riwayat hasil tetap mengikuti kebijakan penyimpanan data.</p>
       </section>
       <section>
-        <h2 className="text-lg font-semibold">4. Pembayaran, pembatalan, dan pengembalian</h2>
-        <p>Pembayaran diproses melalui penyedia pembayaran yang ditampilkan saat checkout. Biaya tambahan, jika ada, harus terlihat sebelum pembayaran diselesaikan. Jika pembayaran berhasil tetapi akses belum terbuka, atau terjadi pembayaran ganda, segera ajukan pengaduan dengan ID pesanan. Ketentuan pembatalan dan pengembalian dana dijelaskan pada <Link className="underline underline-offset-2" href="/kebijakan-refund">Kebijakan Refund</Link>.</p>
+        <h2 className="text-lg font-semibold">4. Pembayaran dan pembelian bersifat final</h2>
+        <p>Pembayaran diproses melalui penyedia pembayaran yang ditampilkan saat checkout. Biaya tambahan, jika ada, terlihat sebelum pembayaran diselesaikan. Karena layanan berupa produk digital yang aksesnya langsung tersedia setelah pembayaran terkonfirmasi, seluruh pembelian paket bersifat final serta tidak dapat dibatalkan atau dikembalikan (non-refundable). Pastikan pilihan paket sudah sesuai sebelum membayar. Apabila pembayaran berhasil tetapi akses belum terbuka atau terjadi pemotongan dana ganda, segera hubungi tim <Link className="underline underline-offset-2" href="/bantuan">Bantuan</Link> dengan menyertakan ID pesanan.</p>
       </section>
       <section>
         <h2 className="text-lg font-semibold">5. Materi dan hak penggunaan</h2>
