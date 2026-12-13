@@ -14,6 +14,7 @@ import type { LocalPaymentStatus, PendingPaymentOrder } from "@/lib/payments/mid
 
 const SNAP_SESSION_LIFETIME_MS = 60 * 60 * 1000;
 const SNAP_EXPIRY_GRACE_MS = 5 * 60 * 1000;
+const UNSTARTED_ORPHAN_GRACE_MS = 30 * 1000;
 export const PAYMENT_ORDER_RECOVERY_WINDOW_MS = SNAP_SESSION_LIFETIME_MS + SNAP_EXPIRY_GRACE_MS;
 const MIN_PENDING_AGE_MS = 60 * 1000;
 const MAX_ORDERS_PER_RUN = 20;
@@ -50,7 +51,7 @@ async function readAndApplyMidtransStatus(order: PendingPaymentOrder): Promise<M
 
 async function closeUnstartedSnapSession(order: PendingPaymentOrder): Promise<PendingOrderReconciliation> {
   if (!order.snapToken) {
-    if (orderAgeMs(order) >= SNAP_SESSION_LIFETIME_MS + SNAP_EXPIRY_GRACE_MS) {
+    if (orderAgeMs(order) >= UNSTARTED_ORPHAN_GRACE_MS) {
       await markPendingOrderFailed(order.id);
       return { status: "failed", closed: true };
     }

@@ -121,6 +121,14 @@ export function matchesPaymentOrder(
     && notifiedAmount === order.amount;
 }
 
+function getNotificationVerificationKeys(): string[] {
+  const keys = [
+    process.env.MIDTRANS_SIGNATURE_SECRET_KEY?.trim(),
+    process.env.MIDTRANS_SERVER_KEY?.trim(),
+  ].filter((key): key is string => Boolean(key));
+  return [...new Set(keys)];
+}
+
 export function verifyMidtransNotification(payload: unknown): MidtransNotification | null {
   const parsed = MidtransNotificationSchema.safeParse(payload);
   if (!parsed.success) return null;
@@ -128,12 +136,18 @@ export function verifyMidtransNotification(payload: unknown): MidtransNotificati
   const { order_id: orderId, status_code: statusCode, gross_amount: grossAmount, signature_key: signature } = parsed.data;
   if (!/^[a-f0-9]{128}$/i.test(signature)) return null;
 
-  const expected = createHash("sha512")
-    .update(`${orderId}${statusCode}${grossAmount}${getServerKey()}`, "utf8")
-    .digest();
   const received = Buffer.from(signature, "hex");
-  if (received.length !== expected.length || !timingSafeEqual(received, expected)) return null;
-  return parsed.data;
+  const verificationKeys = getNotificationVerificationKeys();
+  if (verificationKeys.length === 0) throw new Error("MIDTRANS_SERVER_KEY is not configured.");
+
+  const matches = verificationKeys.some((key) => {
+    const expected = createHash("sha512")
+      .update(`${orderId}${statusCode}${grossAmount}${key}`, "utf8")
+      .digest();
+    return received.length === expected.length && timingSafeEqual(received, expected);
+  });
+
+  return matches ? parsed.data : null;
 }
 
 export async function createMidtransSnapToken(parameter: Record<string, unknown>): Promise<string> {
@@ -168,10 +182,13 @@ export async function getMidtransTransactionStatus(orderId: string): Promise<Mid
   const responseCode = typeof payload === "object" && payload !== null && "status_code" in payload
     ? String(payload.status_code)
     : undefined;
-  if (responseCode === "404" || responseCode === "407") return null;
+  if (responseCode === "404") return null;
 
   const parsed = MidtransTransactionStatusSchema.safeParse(payload);
-  if (!parsed.success) throw new Error("Midtrans returned an invalid transaction status response.");
+  if (!parsed.success) {
+    if (responseCode === "407") return null;
+    throw new Error("Midtrans returned an invalid transaction status response.");
+  }
   return parsed.data;
 }
 
@@ -208,7 +225,9 @@ export async function cancelMidtransSnapSession(token: string): Promise<SnapSess
     ? payload.error_messages.filter((message): message is string => typeof message === "string")
     : [];
   const normalized = messages.join(" ").toLowerCase();
-  if (normalized.includes("already canceled") || normalized.includes("token not found")) return "closed";
+  if (normalized.includes("already canceled") || normalized.includes("token not found") || normalized.includes("expired")) {
+    return "closed";
+  }
   if (normalized.includes("transaction is on progress") || normalized.includes("transaction in progress")) return "in_progress";
   throw new Error(`Midtrans Snap session cancellation failed (${response.status}).`);
 }

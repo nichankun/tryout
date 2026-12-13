@@ -31,6 +31,17 @@ const PAYMENT_CHANNELS = {
   ewallet: ["gopay", "shopeepay", "dana"],
 } as const;
 
+/** Maps stored Midtrans payment_type values back to checkout method groups so retries can reuse active Snap sessions. */
+function normalizePaymentChannelGroup(method: string | null | undefined): "qris" | "transfer" | "ewallet" | null {
+  if (!method) return null;
+  if (method === "qris" || method === "other_qris") return "qris";
+  if (method === "transfer" || method === "bank_transfer" || method === "echannel" || method.endsWith("_va")) {
+    return "transfer";
+  }
+  if (method === "ewallet" || ["gopay", "shopeepay", "dana"].includes(method)) return "ewallet";
+  return null;
+}
+
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -44,8 +55,8 @@ export async function POST(request: Request) {
     namespace: "payment-create",
     headers: request.headers,
     identifier: session.user.id,
-    limit: 5,
-    windowMs: 10 * 60 * 1000,
+    limit: 15,
+    windowMs: 5 * 60 * 1000,
   });
   if (rateLimit.storageUnavailable) {
     return NextResponse.json({ error: "SERVICE_UNAVAILABLE" }, { status: 503, headers: { "Retry-After": "60" } });
@@ -91,7 +102,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "INVALID_AMOUNT" }, { status: 400 });
     }
 
-    for (let attempt = 0; attempt < 2; attempt += 1) {
+    const verifiedClosedOrderIds = new Set<string>();
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
       const reservation = await db.transaction(async (tx) => {
         // Serialize checkout attempts for the same account and package without holding a lock during Midtrans API calls.
         const lockKey = `${session.user.id}:${volumeId}`;
@@ -133,7 +146,7 @@ export async function POST(request: Request) {
           .limit(26);
 
         const recoveryCutoff = new Date(Date.now() - PAYMENT_ORDER_RECOVERY_WINDOW_MS);
-        const recoveryOrders = await tx
+        const rawRecoveryOrders = await tx
           .select({
             id: orders.id,
             snapToken: orders.snapToken,
@@ -154,6 +167,7 @@ export async function POST(request: Request) {
           ))
           .orderBy(desc(orders.createdAt))
           .limit(26);
+        const recoveryOrders = rawRecoveryOrders.filter((order) => !verifiedClosedOrderIds.has(order.id));
 
         if (pendingOrders.length + recoveryOrders.length > 25) return { kind: "reconcile" as const };
         const [pendingOrder, ...duplicateOrders] = pendingOrders;
@@ -163,7 +177,11 @@ export async function POST(request: Request) {
           packageId: volumeId,
         }));
 
-        if (pendingOrder?.snapToken && pendingOrder.amount === amount && pendingOrder.paymentMethod === paymentMethod) {
+        if (
+          pendingOrder?.snapToken
+          && pendingOrder.amount === amount
+          && normalizePaymentChannelGroup(pendingOrder.paymentMethod) === paymentMethod
+        ) {
           return {
             kind: "reuse" as const,
             orderId: pendingOrder.id,
@@ -187,7 +205,7 @@ export async function POST(request: Request) {
 
         if (pendingOrder) {
           const pendingAgeMs = Date.now() - (pendingOrder.createdAt?.getTime() ?? Date.now());
-          if (pendingAgeMs < 10 * 60 * 1000 && relatedOrders.length === 0) {
+          if (pendingAgeMs < 30 * 1000 && relatedOrders.length === 0) {
             return { kind: "creating" as const };
           }
           return {
@@ -240,6 +258,7 @@ export async function POST(request: Request) {
           if (!result.closed) {
             return NextResponse.json({ error: "PAYMENT_IN_PROGRESS" }, { status: 409 });
           }
+          verifiedClosedOrderIds.add(pendingOrder.id);
         }
         continue;
       }
@@ -256,6 +275,7 @@ export async function POST(request: Request) {
           if (!relatedResult.closed) {
             return NextResponse.json({ error: "PAYMENT_IN_PROGRESS" }, { status: 409 });
           }
+          verifiedClosedOrderIds.add(relatedOrder.id);
         }
 
         let result: Awaited<ReturnType<typeof reconcilePendingOrder>>;
@@ -284,7 +304,10 @@ export async function POST(request: Request) {
         if (currentOrder?.status === "paid" || currentOrder?.status === "partially_refunded" || result.status === "paid" || result.status === "partially_refunded") {
           return NextResponse.json({ error: "ALREADY_OWNED" }, { status: 409 });
         }
-        if (currentOrder?.status === "failed" || currentOrder?.status === "refunded" || result.status === "failed" || result.status === "refunded") continue;
+        if (currentOrder?.status === "failed" || currentOrder?.status === "refunded" || result.status === "failed" || result.status === "refunded") {
+          verifiedClosedOrderIds.add(reservation.orderId);
+          continue;
+        }
         if (currentOrder?.status === "disputed" || result.status === "disputed") {
           return NextResponse.json({ error: "PAYMENT_REVIEW_REQUIRED" }, { status: 409 });
         }
