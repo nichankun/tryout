@@ -9,9 +9,8 @@ import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { LoginForm } from "@/components/auth/login-form";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
-import { AuthSidePanel } from "@/components/auth/auth-side-panel";
+import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { appOrigin } from "@/lib/app-url";
-import { BrandLogo } from "@/components/brand/brand-logo";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI
@@ -23,7 +22,6 @@ const APP_CONFIG = {
 } as const;
 
 const ROUTES = {
-  home: "/",
   dashboard: "/dashboard",
   register: "/register",
 } as const;
@@ -81,62 +79,45 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     : null;
 
   return (
-    <main className="min-h-screen bg-background lg:grid lg:grid-cols-2">
-      <AuthSidePanel
-        title="Lanjutkan latihanmu dengan lebih terarah."
-        description="Latihan berbatas waktu, ringkasan skor per kategori, dan pembahasan soal tersedia dalam satu tempat."
-        benefits={AUTH_BENEFITS}
-      />
+    <AuthPageShell
+      sideTitle="Lanjutkan latihanmu dengan lebih terarah."
+      sideDescription="Latihan berbatas waktu, ringkasan skor per kategori, dan pembahasan soal tersedia dalam satu tempat."
+      benefits={AUTH_BENEFITS}
+      title={APP_CONFIG.title}
+      subtitle={APP_CONFIG.subtitle}
+    >
+      {/* Pesan Error: Menggunakan komponen Alert standar shadcn */}
+      {errorMessage && (
+        <Alert variant="destructive" className="mt-4">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
+      )}
 
-      <section className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8 lg:bg-white lg:px-10">
-        <div className="w-full max-w-md bg-transparent px-2 py-6 sm:rounded-[1.75rem] sm:border sm:border-purple-100 sm:bg-white sm:p-8 sm:shadow-xl sm:shadow-purple-950/5 lg:border-0 lg:bg-white lg:p-0 lg:shadow-none">
-          <Link href={ROUTES.home} className="mb-8 inline-flex items-center gap-2.5 lg:hidden" aria-label="ASNPedia, beranda">
-            <BrandLogo markClassName="size-9" textClassName="text-lg" />
-          </Link>
+      {/* Auth Components */}
+      <div className="mt-6">
+        <OAuthButtons mode="login" callbackUrl="/auth/continue" enabled={googleOAuthEnabled} />
+      </div>
 
-          <div className="space-y-2">
-            <h1 className="text-[clamp(1.5rem,1.7vw,1.75rem)] font-bold leading-tight tracking-[-0.03em] text-purple-950">
-              {APP_CONFIG.title}
-            </h1>
-            <p className="text-sm leading-6 text-slate-500">
-              {APP_CONFIG.subtitle}
-            </p>
-          </div>
-
-          {/* Pesan Error: Menggunakan komponen Alert standar shadcn */}
-          {errorMessage && (
-            <Alert variant="destructive" className="mt-4">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errorMessage}</AlertDescription>
-            </Alert>
-          )}
-
-          {/* Auth Components */}
-          <div className="mt-7">
-          <OAuthButtons mode="login" callbackUrl="/auth/continue" enabled={googleOAuthEnabled} />
-          </div>
-
-          {googleOAuthEnabled && (
-            <div className="my-6 flex items-center gap-3">
-              <Separator className="flex-1" />
-              <span className="text-xs text-muted-foreground whitespace-nowrap">atau masuk dengan email</span>
-              <Separator className="flex-1" />
-            </div>
-          )}
-
-          <LoginForm callbackUrl={safeCallbackUrl} />
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            Belum punya akun?{" "}
-            <Link
-              href={ROUTES.register}
-              className="font-bold text-primary underline-offset-4 hover:underline"
-            >
-              Daftar gratis
-            </Link>
-          </p>
+      {googleOAuthEnabled && (
+        <div className="my-5 flex items-center gap-3">
+          <Separator className="flex-1 bg-slate-200" />
+          <span className="whitespace-nowrap text-xs font-medium text-slate-400">atau masuk dengan email</span>
+          <Separator className="flex-1 bg-slate-200" />
         </div>
-      </section>
-    </main>
+      )}
+
+      <LoginForm callbackUrl={safeCallbackUrl} />
+
+      <p className="mt-6 text-center text-sm text-slate-500">
+        Belum punya akun?{" "}
+        <Link
+          href={ROUTES.register}
+          className="font-semibold text-[#269DD8] underline-offset-4 transition-colors hover:text-[#1270A0] hover:underline"
+        >
+          Daftar gratis
+        </Link>
+      </p>
+    </AuthPageShell>
   );
 }

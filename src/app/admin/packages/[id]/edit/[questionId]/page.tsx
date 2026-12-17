@@ -12,6 +12,7 @@ import {
   isQuestionSubcategoryForCategory,
   type QuestionSubcategory,
 } from "@/lib/constants/question-categories";
+import { parsePositiveIntId } from "@/lib/validation";
 
 interface EditQuestionPageProps {
   params: Promise<{ id: string; questionId: string }>;
@@ -23,8 +24,11 @@ export default async function EditQuestionPage({ params }: EditQuestionPageProps
   await requireAdminPageAccess();
 
   const resolvedParams = await params;
-  const packageId = parseInt(resolvedParams.id, 10);
-  const questionId = parseInt(resolvedParams.questionId, 10);
+  const packageId = parsePositiveIntId(resolvedParams.id);
+  const questionId = parsePositiveIntId(resolvedParams.questionId);
+  if (!packageId || !questionId) {
+    notFound();
+  }
 
   // Ambil data soal yang spesifik dari database
   const [questionData] = await db

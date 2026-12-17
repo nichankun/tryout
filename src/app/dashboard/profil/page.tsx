@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { logoutAction } from "@/lib/actions/auth";
 
 export const metadata: Metadata = {
-  title: "Profil — ASNPedia",
+  title: "Profil",
   description: "Informasi akun peserta ASNPedia.",
 };
 
@@ -27,66 +27,58 @@ export default async function DashboardProfilePage() {
     .toUpperCase();
 
   return (
-    <div className="min-h-full bg-purple-50">
+    <div className="min-h-full bg-[#F4F9FD]">
       <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <header>
-          <h1 className="text-[clamp(1.625rem,2vw,2rem)] font-bold leading-tight tracking-[-0.035em] text-purple-950">
+          <h1 className="text-2xl font-bold tracking-[-0.025em] text-slate-800 sm:text-[1.75rem]">
             Profil
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-[0.9375rem]">
+          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">
             Informasi akun yang digunakan untuk masuk ke ASNPedia.
           </p>
         </header>
 
-        <Card className="rounded-2xl border border-purple-100 bg-white p-0 shadow-sm ring-0">
-          <CardContent className="p-0">
-            <div className="flex min-w-0 items-center gap-3 p-4 md:hidden">
-              <Avatar className="size-12 shrink-0 border border-purple-100">
+        <Card className="rounded-2xl border border-sky-100 bg-white p-0 shadow-[0_12px_32px_-24px_rgba(18,112,160,0.2)] ring-0">
+          <CardContent className="p-5 sm:p-7">
+            <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+              <Avatar className="size-14 shrink-0 border border-sky-100 sm:size-16">
                 <AvatarImage src={session.user.image ?? undefined} alt={`Profil ${name}`} />
-                <AvatarFallback className="bg-purple-100 text-sm font-bold text-primary">{initials || "IH"}</AvatarFallback>
+                <AvatarFallback className="bg-[#269DD8]/12 text-base font-bold text-[#1270A0] sm:text-lg">
+                  {initials || "AP"}
+                </AvatarFallback>
               </Avatar>
-              <div className="min-w-0 flex-1">
+
+              <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-base font-bold text-purple-950">{name}</p>
-                  <Badge className="h-5 rounded-full border-0 bg-purple-100 px-2 text-[10px] font-bold text-primary hover:bg-purple-100">
+                  <p className="truncate text-base font-bold text-slate-800 sm:text-lg">
+                    {name}
+                  </p>
+                  <Badge className="h-5 rounded-full border-0 bg-[#269DD8]/12 px-2.5 text-[10px] font-bold text-[#1270A0] hover:bg-[#269DD8]/12">
                     Peserta
                   </Badge>
                 </div>
+
                 {session.user.email ? (
-                  <p className="mt-1 inline-flex max-w-full items-center gap-1.5 truncate text-xs text-muted-foreground">
-                    <Mail className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                  <p className="inline-flex max-w-full items-center gap-2 truncate text-xs text-slate-500 sm:text-sm">
+                    <Mail className="size-3.5 shrink-0 text-[#269DD8] sm:size-4" aria-hidden="true" />
                     <span className="truncate">{session.user.email}</span>
                   </p>
-                ) : null}
-              </div>
-            </div>
-            <div className="hidden items-center gap-5 p-5 md:flex md:p-7">
-              <Avatar className="size-16 border border-purple-100">
-                <AvatarImage src={session.user.image ?? undefined} alt={`Profil ${name}`} />
-                <AvatarFallback className="bg-purple-100 text-lg font-bold text-primary">{initials || "IH"}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  <UserRound className="size-4 text-primary" aria-hidden="true" />
-                  Nama peserta
-                </div>
-                <p className="text-base font-semibold text-purple-950">{name}</p>
-                {session.user.email ? (
-                  <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-                    <Mail className="size-4 text-primary" aria-hidden="true" />
-                    {session.user.email}
+                ) : (
+                  <p className="inline-flex items-center gap-2 text-xs text-slate-500 sm:text-sm">
+                    <UserRound className="size-3.5 shrink-0 text-[#269DD8] sm:size-4" aria-hidden="true" />
+                    <span>Akun peserta ASNPedia</span>
                   </p>
-                ) : null}
+                )}
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <section className="space-y-2 md:hidden" aria-labelledby="profile-account-actions">
-          <h2 id="profile-account-actions" className="px-1 text-xs font-semibold text-muted-foreground">
+        <section className="space-y-2" aria-labelledby="profile-account-actions">
+          <h2 id="profile-account-actions" className="px-1 text-xs font-semibold text-slate-500">
             Akun
           </h2>
-          <div className="overflow-hidden rounded-2xl border border-purple-100 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-[0_10px_28px_-22px_rgba(18,112,160,0.2)]">
             <form action={logoutAction}>
               <Button
                 type="submit"
@@ -98,16 +90,15 @@ export default async function DashboardProfilePage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold">Keluar akun</span>
-                  <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                  <span className="mt-0.5 block text-xs font-normal text-slate-500">
                     Keluar dari akun ASNPedia ini.
                   </span>
                 </span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <ChevronRight className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
               </Button>
             </form>
           </div>
         </section>
-
       </div>
     </div>
   );

@@ -8,11 +8,12 @@ import { hasTryoutPackageAccess } from "@/lib/authz";
 import { TIMER_CONFIG } from "@/types/tryout";
 import { consumeAccountRateLimit } from "@/lib/security/rate-limit";
 import { isTrustedRequestOrigin } from "@/lib/security/request-origin";
+import { MAX_POSTGRES_INT } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
 const StartAttemptSchema = z.object({
-  packageId: z.number().int().positive(),
+  packageId: z.number().int().positive().max(MAX_POSTGRES_INT),
 });
 
 async function respondWithAttempt(attempt: typeof tryoutAttempts.$inferSelect) {

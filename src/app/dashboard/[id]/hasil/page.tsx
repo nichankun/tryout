@@ -17,6 +17,7 @@ import { questions, tryoutHistories, tryoutPackages } from "@/db/database/schema
 import { and, eq, desc } from "drizzle-orm";
 import { z } from "zod";
 import { SKD_TRAINING_THRESHOLDS } from "@/lib/constants/scoring";
+import { isValidUuid, parsePositiveIntId } from "@/lib/validation";
 
 // ==========================================
 // KONFIGURASI & TIPE DATA
@@ -44,15 +45,15 @@ interface StatistikSubtest {
 // ==========================================
 export async function generateMetadata({ params }: HasilPageProps): Promise<Metadata> {
   const p = await params;
-  const volumeId = Number.parseInt(p.id, 10);
-  const packageData = Number.isInteger(volumeId) && volumeId > 0
+  const volumeId = parsePositiveIntId(p.id);
+  const packageData = volumeId
     ? await db.query.tryoutPackages.findFirst({
         where: eq(tryoutPackages.id, volumeId),
         columns: { title: true },
       })
     : null;
 
-  return { title: packageData ? `Hasil ${packageData.title} — ${APP_CONFIG.name}` : `Hasil Tryout — ${APP_CONFIG.name}` };
+  return { title: packageData ? `Hasil ${packageData.title}` : "Hasil Tryout" };
 }
 
 // ==========================================
@@ -69,11 +70,12 @@ function pct(skor: number, maks: number) {
 export default async function HasilTryoutPage({ params, searchParams }: HasilPageProps) {
   const [p, sp, session] = await Promise.all([params, searchParams, auth()]);
 
-  const volumeId = parseInt(p.id, 10);
-  if (isNaN(volumeId) || volumeId < 1) notFound();
+  const volumeId = parsePositiveIntId(p.id);
+  if (!volumeId) notFound();
+  if (sp.historyId && !isValidUuid(sp.historyId)) notFound();
 
   if (!session?.user?.id) {
-    redirect(`/login?callbackUrl=/tryout/${p.id}/hasil`);
+    redirect(`/login?callbackUrl=/dashboard/${volumeId}/hasil`);
   }
 
   // Ambil riwayat berdasarkan historyId (jika ada) atau pengerjaan terbaru

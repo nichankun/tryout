@@ -1,17 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48" fill="none">
-  <rect width="48" height="48" rx="15" fill="#1769AA" />
+  <defs>
+    <linearGradient id="asnpedia-badge-grad" x1="0" y1="48" x2="48" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1270A0" />
+      <stop offset="52%" stop-color="#1A8CC8" />
+      <stop offset="100%" stop-color="#269DD8" />
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="14" fill="url(#asnpedia-badge-grad)" />
   <path
-    d="M13.5 35 22.1 15.1c.7-1.7 3.1-1.7 3.8 0L34.5 35"
-    stroke="#fff"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-width="4"
+    d="M24 9.5 35.5 13.8c.6.2 1 .8 1 1.4v8c0 7.4-5.7 12.8-12.5 15.3C17.2 36 11.5 30.6 11.5 23.2v-8c0-.6.4-1.2 1-1.4L24 9.5Z"
+    fill="#FFFFFF"
   />
   <path
-    d="m16.8 26.5 4.1 4.1 10.4-10.4"
-    stroke="#AFE3CF"
+    d="m18.2 24.3 3.9 3.9 8.1-8.5"
+    stroke="#1A8CC8"
+    stroke-width="3.6"
     stroke-linecap="round"
     stroke-linejoin="round"
-    stroke-width="3.2"
   />
 </svg>

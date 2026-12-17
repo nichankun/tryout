@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { db } from "@/db";
 import { orders } from "@/db/database/schema";
 import { OrderStatus } from "@/components/checkout/order-status";
+import { parsePositiveIntId } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -13,14 +14,14 @@ interface ConfirmationPageProps {
   searchParams: Promise<{ orderId?: string }>;
 }
 
-export const metadata: Metadata = { title: "Status Pembayaran — ASNPedia" };
+export const metadata: Metadata = { title: "Status Pembayaran" };
 
 export default async function PaymentConfirmationPage({ params, searchParams }: ConfirmationPageProps) {
   const [routeParams, query, session] = await Promise.all([params, searchParams, auth()]);
-  if (!session?.user?.id) redirect(`/login?callbackUrl=/checkout/${routeParams.id}/konfirmasi`);
+  const packageId = parsePositiveIntId(routeParams.id);
+  if (!packageId || !query.orderId || query.orderId.length > 64) notFound();
 
-  const packageId = Number.parseInt(routeParams.id, 10);
-  if (!Number.isInteger(packageId) || packageId < 1 || !query.orderId) notFound();
+  if (!session?.user?.id) redirect(`/login?callbackUrl=/checkout/${packageId}/konfirmasi`);
 
   const order = await db.query.orders.findFirst({
     where: and(eq(orders.id, query.orderId), eq(orders.packageId, packageId), eq(orders.userId, session.user.id)),

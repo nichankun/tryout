@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label"; // Gunakan Label standar
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AUTH_INPUT_CLASS, AUTH_SUBMIT_BUTTON_CLASS, getAuthLabelClass } from "@/components/auth/auth-styles";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI (Bebas Hardcode)
@@ -153,7 +154,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
 
       {/* INPUT EMAIL */}
       <div className="space-y-1.5">
-        <Label htmlFor="email" className={errors.email ? "text-destructive" : ""}>
+        <Label htmlFor="email" className={getAuthLabelClass(!!errors.email)}>
           {FORM_TEXT.emailLabel}
         </Label>
         <Input
@@ -164,7 +165,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
           disabled={isSubmitting}
           autoFocus
           aria-invalid={!!errors.email}
-          className="h-11 rounded-xl"
+          className={AUTH_INPUT_CLASS}
           {...register("email")} // Mengikat input ke RHF
         />
         {errors.email && (
@@ -177,12 +178,12 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
       {/* INPUT KATA SANDI */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="password" className={errors.password ? "text-destructive" : ""}>
+          <Label htmlFor="password" className={getAuthLabelClass(!!errors.password)}>
             {FORM_TEXT.passwordLabel}
           </Label>
           <Link
             href={ROUTES.forgotPassword}
-            className="text-xs text-primary hover:underline"
+            className="text-xs font-semibold text-[#269DD8] transition-colors hover:text-[#1270A0] hover:underline"
           >
             {FORM_TEXT.forgotPassword}
           </Link>
@@ -195,14 +196,14 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
             autoComplete="current-password"
             disabled={isSubmitting}
             aria-invalid={!!errors.password}
-            className="h-11 rounded-xl pr-11"
+            className={`${AUTH_INPUT_CLASS} pr-11`}
             {...register("password")} // Mengikat input ke RHF
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             disabled={isSubmitting}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition disabled:opacity-50"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-[#1270A0] disabled:opacity-50"
             aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
           >
             {showPassword ? (
@@ -222,7 +223,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
       {/* TOMBOL SUBMIT */}
       <Button
         type="submit"
-        className="w-full h-11 rounded-xl font-bold"
+        className={AUTH_SUBMIT_BUTTON_CLASS}
         disabled={isSubmitting}
       >
         {isSubmitting ? (

@@ -20,23 +20,17 @@ import {
 } from "@/components/ui/accordion";
 import { CheckCircle2, XCircle, BookOpen, MinusCircle } from "lucide-react";
 import { sortQuestionsByCategoryOrder, type QuestionSubcategory } from "@/lib/constants/question-categories";
-
-// ==========================================
-// KONSTANTA & KONFIGURASI
-// ==========================================
-const APP_CONFIG = {
-  name: "ASNPedia",
-} as const;
+import { isValidUuid, parsePositiveIntId } from "@/lib/validation";
 
 const ROUTES = {
-  login: (id: string) => `/login?callbackUrl=/tryout/${id}/pembahasan`,
+  login: (id: number) => `/login?callbackUrl=/dashboard/${id}/pembahasan`,
   backToResults: (volId: string, historyId?: string) =>
     `/tryout/${volId}/hasil${historyId ? `?historyId=${historyId}` : ""}`,
   dashboard: "/dashboard",
 } as const;
 
 const TEXT_CONTENT = {
-  metaTitle: (title: string) => `Pembahasan ${title} — ${APP_CONFIG.name}`,
+  metaTitle: (title: string) => `Pembahasan ${title}`,
   metaDesc: "Pembahasan lengkap soal dan jawaban tryout SKD CPNS.",
   pageTitle: "Pembahasan Soal",
   pageSubtitle: "Tryout SKD CPNS",
@@ -91,8 +85,8 @@ interface PembahasanPageProps {
 // ==========================================
 export async function generateMetadata({ params }: PembahasanPageProps): Promise<Metadata> {
   const { id } = await params;
-  const volumeId = Number.parseInt(id, 10);
-  const packageData = Number.isInteger(volumeId) && volumeId > 0
+  const volumeId = parsePositiveIntId(id);
+  const packageData = volumeId
     ? await db.query.tryoutPackages.findFirst({
         where: eq(tryoutPackages.id, volumeId),
         columns: { title: true },
@@ -100,7 +94,7 @@ export async function generateMetadata({ params }: PembahasanPageProps): Promise
     : null;
 
   return {
-    title: packageData ? TEXT_CONTENT.metaTitle(packageData.title) : `Pembahasan Tryout SKD — ${APP_CONFIG.name}`,
+    title: packageData ? TEXT_CONTENT.metaTitle(packageData.title) : "Pembahasan Tryout SKD",
     description: TEXT_CONTENT.metaDesc,
   };
 }
@@ -119,10 +113,11 @@ export default async function PembahasanPage({ params, searchParams }: Pembahasa
   const { id } = resolvedParams;
   const { historyId } = resolvedSearchParams;
 
-  if (!session?.user?.id) redirect(ROUTES.login(id));
+  const volumeId = parsePositiveIntId(id);
+  if (!volumeId) notFound();
+  if (historyId && !isValidUuid(historyId)) notFound();
 
-  const volumeId = parseInt(id, 10);
-  if (isNaN(volumeId) || volumeId < 1) notFound();
+  if (!session?.user?.id) redirect(ROUTES.login(volumeId));
 
   // ── 2. MERAKIT KONDISI KUERI RIWAYAT ──
   const queryConditions: SQL[] = [

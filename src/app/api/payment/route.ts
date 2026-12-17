@@ -14,11 +14,12 @@ import {
 import { PAYMENT_ORDER_RECOVERY_WINDOW_MS, reconcilePendingOrder } from "@/lib/payments/reconciliation";
 import { isTrustedRequestOrigin } from "@/lib/security/request-origin";
 import { consumeAccountRateLimit } from "@/lib/security/rate-limit";
+import { MAX_POSTGRES_INT } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
 const PaymentBodySchema = z.object({
-  volumeId: z.number().int().positive(),
+  volumeId: z.number().int().positive().max(MAX_POSTGRES_INT),
   paymentMethod: z.enum(["qris", "transfer", "ewallet"]),
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AUTH_INPUT_CLASS, AUTH_SUBMIT_BUTTON_CLASS, getAuthLabelClass } from "@/components/auth/auth-styles";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI
@@ -137,7 +138,7 @@ export function RegisterForm() {
 
       {/* INPUT NAMA */}
       <div className="space-y-1.5">
-        <Label htmlFor="name" className={errors.name ? "text-destructive" : ""}>
+        <Label htmlFor="name" className={getAuthLabelClass(!!errors.name)}>
           {FORM_TEXT.nameLabel}
         </Label>
         <Input
@@ -148,7 +149,7 @@ export function RegisterForm() {
           disabled={isSubmitting}
           autoFocus
           aria-invalid={!!errors.name}
-          className="h-11 rounded-xl"
+          className={AUTH_INPUT_CLASS}
           {...register("name")}
         />
         {errors.name && (
@@ -160,7 +161,7 @@ export function RegisterForm() {
 
       {/* INPUT EMAIL */}
       <div className="space-y-1.5">
-        <Label htmlFor="email" className={errors.email ? "text-destructive" : ""}>
+        <Label htmlFor="email" className={getAuthLabelClass(!!errors.email)}>
           {FORM_TEXT.emailLabel}
         </Label>
         <Input
@@ -170,7 +171,7 @@ export function RegisterForm() {
           autoComplete="email"
           disabled={isSubmitting}
           aria-invalid={!!errors.email}
-          className="h-11 rounded-xl"
+          className={AUTH_INPUT_CLASS}
           {...register("email")}
         />
         {errors.email && (
@@ -184,7 +185,7 @@ export function RegisterForm() {
       <div className="space-y-1.5">
         <Label
           htmlFor="password"
-          className={errors.password ? "text-destructive" : ""}
+          className={getAuthLabelClass(!!errors.password)}
         >
           {FORM_TEXT.passwordLabel}
         </Label>
@@ -196,14 +197,14 @@ export function RegisterForm() {
             autoComplete="new-password"
             disabled={isSubmitting}
             aria-invalid={!!errors.password}
-            className="h-11 rounded-xl pr-11"
+            className={`${AUTH_INPUT_CLASS} pr-11`}
             {...register("password")}
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             disabled={isSubmitting}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition disabled:opacity-50"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-[#1270A0] disabled:opacity-50"
             aria-label={
               showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
             }
@@ -226,7 +227,7 @@ export function RegisterForm() {
       <div className="space-y-1.5">
         <Label
           htmlFor="confirmPassword"
-          className={errors.confirmPassword ? "text-destructive" : ""}
+          className={getAuthLabelClass(!!errors.confirmPassword)}
         >
           {FORM_TEXT.confirmLabel}
         </Label>
@@ -238,14 +239,14 @@ export function RegisterForm() {
             autoComplete="new-password"
             disabled={isSubmitting}
             aria-invalid={!!errors.confirmPassword}
-            className="h-11 rounded-xl pr-11"
+            className={`${AUTH_INPUT_CLASS} pr-11`}
             {...register("confirmPassword")}
           />
           <button
             type="button"
             onClick={() => setShowConfirm((v) => !v)}
             disabled={isSubmitting}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition disabled:opacity-50"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-[#1270A0] disabled:opacity-50"
             aria-label={
               showConfirm
                 ? "Sembunyikan konfirmasi"
@@ -270,7 +271,7 @@ export function RegisterForm() {
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="w-full h-11 rounded-xl font-bold"
+        className={AUTH_SUBMIT_BUTTON_CLASS}
       >
         {isSubmitting ? (
           <>

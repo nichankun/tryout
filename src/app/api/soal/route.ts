@@ -13,6 +13,7 @@ import { asc, eq } from "drizzle-orm";
 import { hasTryoutPackageAccess } from "@/lib/authz";
 import { sortQuestionsByCategoryOrder } from "@/lib/constants/question-categories";
 import { consumeAccountRateLimit } from "@/lib/security/rate-limit";
+import { parsePositiveIntId } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -50,9 +51,9 @@ export async function GET(request: Request) {
 
   // 2. Validasi Parameter
   const { searchParams } = new URL(request.url);
-  const volumeId = parseInt(searchParams.get("volumeId") ?? "", 10);
+  const volumeId = parsePositiveIntId(searchParams.get("volumeId"));
 
-  if (isNaN(volumeId) || volumeId < 1) {
+  if (!volumeId) {
     return NextResponse.json({ error: API_ERRORS.invalidParam }, { status: 400 });
   }
 

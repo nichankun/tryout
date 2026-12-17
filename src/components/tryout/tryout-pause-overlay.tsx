@@ -55,8 +55,8 @@ export const TryoutPauseOverlay = React.memo(({
         disabled={!isOnline}
         className={`px-8 text-sm font-bold ${
           isOnline
-            ? "bg-primary text-primary-foreground hover:bg-purple-800"
-            : "bg-purple-50 text-purple-200 cursor-not-allowed"
+            ? "bg-[#269DD8] text-white hover:bg-[#1A8CC8]"
+            : "cursor-not-allowed bg-sky-50 text-sky-300"
         }`}
       >
         {isOnline ? "Saya Sudah Kembali Siap" : "Menunggu Koneksi..."}

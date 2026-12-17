@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://asnpedia.kelonika.my.id";
 export const SITE_NAME = "ASNPedia";
+export const SITE_TITLE = "Tryout SKD CPNS Online | ASNPedia";
+export const SITE_DESCRIPTION =
+  "Simulasi CAT SKD CPNS untuk latihan TWK, TIU, dan TKP (110 soal berbatas waktu), lengkap dengan skor otomatis dan pembahasan.";
 export const SOCIAL_IMAGE_PATH = "/opengraph-image";
+export const SOCIAL_IMAGE_ALT = "ASNPedia — Simulasi CAT & Tryout SKD CPNS Online";
 
 interface PublicPageMetadataInput {
   title: string;
@@ -31,7 +35,7 @@ export function createPublicPageMetadata({
           url: SOCIAL_IMAGE_PATH,
           width: 1200,
           height: 630,
-          alt: "ASNPedia — Tryout dan latihan SKD CPNS",
+          alt: SOCIAL_IMAGE_ALT,
         },
       ],
     },

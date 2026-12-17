@@ -12,6 +12,7 @@ import { questions, tryoutPackages } from "@/db/database/schema";
 import { hasTryoutPackageAccess } from "@/lib/authz";
 import TryoutClient from "./tryout-client";
 import { sortQuestionsByCategoryOrder, type QuestionSubcategory } from "@/lib/constants/question-categories";
+import { parsePositiveIntId } from "@/lib/validation";
 
 // ==========================================
 // TYPES & CONFIG
@@ -34,6 +35,7 @@ type SanitizedQuestion = {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  title: "Simulasi CAT SKD",
   robots: { index: false, follow: false },
 };
 
@@ -42,9 +44,9 @@ export const metadata: Metadata = {
 // ==========================================
 export default async function TryoutPage({ params }: TryoutPageProps) {
   const [resolvedParams, session] = await Promise.all([params, auth()]);
-  const volumeId = parseInt(resolvedParams.id, 10);
+  const volumeId = parsePositiveIntId(resolvedParams.id);
 
-  if (isNaN(volumeId)) notFound();
+  if (!volumeId) notFound();
 
   // 1. Auth Guard
   if (!session?.user?.id) {

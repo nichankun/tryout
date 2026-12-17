@@ -14,6 +14,7 @@ import { Plus, BookOpen, Coins, UploadCloud, TriangleAlert, Play } from "lucide-
 import Link from "next/link";
 import { requireAdminPageAccess } from "@/lib/authz";
 import { sortQuestionsByCategoryOrder } from "@/lib/constants/question-categories";
+import { parsePositiveIntId } from "@/lib/validation";
 
 interface AdminPackageDetailPageProps {
   params: Promise<{ id: string }>;
@@ -25,7 +26,10 @@ export default async function AdminPackageDetailPage({ params }: AdminPackageDet
   await requireAdminPageAccess();
 
   const resolvedParams = await params;
-  const packageId = parseInt(resolvedParams.id, 10);
+  const packageId = parsePositiveIntId(resolvedParams.id);
+  if (!packageId) {
+    notFound();
+  }
 
   // 1. Ambil detail paket tryout
   const [currentPackage] = await db

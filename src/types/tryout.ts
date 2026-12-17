@@ -13,6 +13,7 @@ import type { QuestionCategory, QuestionSubcategory } from "@/lib/constants/ques
 export const TIMER_CONFIG = {
   durationSeconds: 100 * 60,
   warningThresholdSeconds: 10 * 60,
+  criticalThresholdSeconds: 5 * 60,
 } as const;
 
 // ==========================================

@@ -91,7 +91,7 @@ export function OAuthButtons({
         variant="outline"
         type="button"
         disabled={isLoading || !enabled}
-        className="w-full font-semibold h-11 rounded-xl gap-2.5"
+        className="h-11 w-full gap-2.5 rounded-xl border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-2xs transition-colors hover:border-[#269DD8]/45 hover:bg-[#269DD8]/[0.05] hover:text-slate-900"
         onClick={handleGoogleSignIn}
       >
         {isLoading ? (

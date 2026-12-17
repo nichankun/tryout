@@ -51,12 +51,15 @@ export function DataTable<TData, TValue>({
   enableRowSelection = false,
   selectionActions,
 }: DataTableProps<TData, TValue>) {
+  "use no memo";
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
 
+  // TanStack Table v8 returns un-memoizable table helpers; opted out above via "use no memo".
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns,

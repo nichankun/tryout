@@ -272,11 +272,11 @@ export default function TryoutClient({ volumeId, packageTitle, questions }: Tryo
 
   const currentAnswer = answers[activeId];
   const getNavStyle = useCallback((questionId: number) => {
-    if (questionId === activeId) return "bg-primary text-primary-foreground ring-2 ring-primary/20";
+    if (questionId === activeId) return "bg-[#269DD8] text-white ring-2 ring-[#1270A0]/40 ring-offset-1";
     const status = answers[questionId]?.status;
-    if (status === "answered") return "bg-purple-50 text-primary border border-purple-200 hover:bg-purple-100";
-    if (status === "flagged") return "bg-amber-50 text-amber-600 border border-amber-100 hover:bg-amber-100/40";
-    return "bg-card text-muted-foreground border border-border hover:border-purple-200 hover:text-primary";
+    if (status === "answered") return "bg-green-600 text-white border border-green-600 hover:bg-green-700";
+    if (status === "flagged") return "bg-red-600 text-white border border-red-600 hover:bg-red-700";
+    return "bg-white text-slate-600 border border-sky-100 hover:border-[#269DD8]/50 hover:text-[#1270A0]";
   }, [activeId, answers]);
   const getNavLabel = useCallback((questionId: number) => {
     if (questionId === activeId) return "sedang dibuka";
@@ -296,7 +296,7 @@ export default function TryoutClient({ volumeId, packageTitle, questions }: Tryo
     return (
       <div className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-4 px-6 text-center">
         <p role="alert" className="text-sm text-destructive">{loadError}</p>
-        <Button onClick={retryStartAttempt}>
+        <Button onClick={retryStartAttempt} className="bg-[#269DD8] text-white hover:bg-[#1A8CC8]">
           Coba lagi
         </Button>
       </div>

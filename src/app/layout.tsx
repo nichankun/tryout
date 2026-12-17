@@ -1,13 +1,34 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { SITE_NAME, SITE_URL, SOCIAL_IMAGE_PATH } from "@/lib/seo";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+  SOCIAL_IMAGE_ALT,
+  SOCIAL_IMAGE_PATH,
+} from "@/lib/seo";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
-  title: { default: "Tryout SKD CPNS Online | ASNPedia", template: "%s | ASNPedia" },
-  description:
-    "Simulasi SKD CPNS untuk latihan TWK, TIU, dan TKP, lengkap dengan skor dan pembahasan soal.",
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
   robots: {
     index: true,
     follow: true,
@@ -23,24 +44,22 @@ export const metadata: Metadata = {
     type: "website",
     locale: "id_ID",
     siteName: SITE_NAME,
-    title: "Tryout SKD CPNS Online | ASNPedia",
-    description:
-      "Simulasi SKD CPNS untuk latihan TWK, TIU, dan TKP, lengkap dengan skor dan pembahasan soal.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: SITE_URL,
     images: [
       {
         url: SOCIAL_IMAGE_PATH,
         width: 1200,
         height: 630,
-        alt: "ASNPedia — Tryout dan latihan SKD CPNS",
+        alt: SOCIAL_IMAGE_ALT,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tryout SKD CPNS Online | ASNPedia",
-    description:
-      "Simulasi SKD CPNS untuk latihan TWK, TIU, dan TKP, lengkap dengan skor dan pembahasan soal.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: [SOCIAL_IMAGE_PATH],
   },
   icons: { icon: "/asnpedia-mark.svg" },
@@ -55,10 +74,10 @@ export default function RootLayout({
     // 2. Tambahkan suppressHydrationWarning agar tidak error saat transisi tema
     <html
       lang="id"
-      className="font-sans"
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans`}
       suppressHydrationWarning
     >
-      <body className="antialiased">
+      <body className="font-sans antialiased">
         {children}
       </body>
     </html>

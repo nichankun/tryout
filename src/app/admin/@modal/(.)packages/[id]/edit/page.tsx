@@ -5,6 +5,7 @@ import { tryoutPackages } from "@/db/database/schema";
 import { FloatingPackageDialog } from "@/components/admin/floating-package-dialog";
 import EditPackageForm from "@/app/admin/packages/[id]/edit/edit-package-form";
 import { requireAdminPageAccess } from "@/lib/authz";
+import { parsePositiveIntId } from "@/lib/validation";
 
 interface EditPackageModalPageProps {
   params: Promise<{ id: string }>;
@@ -16,8 +17,8 @@ export default async function EditPackageModalPage({ params }: EditPackageModalP
   await requireAdminPageAccess();
 
   const { id } = await params;
-  const packageId = Number(id);
-  if (!Number.isSafeInteger(packageId) || packageId <= 0) notFound();
+  const packageId = parsePositiveIntId(id);
+  if (!packageId) notFound();
 
   const [currentPackage] = await db
     .select({

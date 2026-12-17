@@ -7,8 +7,7 @@ import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { RegisterForm } from "@/components/auth/register-form";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
-import { AuthSidePanel } from "@/components/auth/auth-side-panel";
-import { BrandLogo } from "@/components/brand/brand-logo";
+import { AuthPageShell } from "@/components/auth/auth-page-shell";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI (Bebas Hardcode)
@@ -18,7 +17,6 @@ const APP_CONFIG = {
 } as const;
 
 const ROUTES = {
-  home: "/",
   login: "/login",
   terms: "/syarat-ketentuan",
   privacy: "/kebijakan-privasi",
@@ -55,65 +53,48 @@ export const metadata: Metadata = {
 // ==========================================
 export default async function RegisterPage() {
   return (
-    <main className="min-h-screen bg-background lg:grid lg:grid-cols-2">
-      <AuthSidePanel
-        title={PAGE_CONTENT.brandingTitle}
-        description={PAGE_CONTENT.brandingDesc}
-        benefits={BENEFITS_DATA}
-      />
+    <AuthPageShell
+      sideTitle={PAGE_CONTENT.brandingTitle}
+      sideDescription={PAGE_CONTENT.brandingDesc}
+      benefits={BENEFITS_DATA}
+      title={PAGE_CONTENT.title}
+      subtitle={PAGE_CONTENT.subtitle}
+    >
+      <div className="mt-6">
+        <OAuthButtons mode="register" callbackUrl="/auth/continue" enabled={googleOAuthEnabled} />
+      </div>
 
-      <section className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8 lg:bg-white lg:px-10">
-        <div className="w-full max-w-md bg-transparent px-2 py-6 sm:rounded-[1.75rem] sm:border sm:border-purple-100 sm:bg-white sm:p-8 sm:shadow-xl sm:shadow-purple-950/5 lg:border-0 lg:bg-white lg:p-0 lg:shadow-none">
-          <Link href={ROUTES.home} className="mb-8 inline-flex items-center gap-2.5 lg:hidden" aria-label="ASNPedia, beranda">
-            <BrandLogo markClassName="size-9" textClassName="text-lg" />
-          </Link>
-
-          <div className="space-y-2">
-            <h1 className="text-3xl font-extrabold tracking-tight text-purple-950">
-              {PAGE_CONTENT.title}
-            </h1>
-            <p className="text-sm leading-6 text-slate-500">
-              {PAGE_CONTENT.subtitle}
-            </p>
-          </div>
-
-          <div className="mt-7">
-            <OAuthButtons mode="register" callbackUrl="/auth/continue" enabled={googleOAuthEnabled} />
-          </div>
-
-          {googleOAuthEnabled && (
-            <div className="my-6 flex items-center gap-3">
-              <Separator className="flex-1" />
-              <span className="text-xs text-muted-foreground whitespace-nowrap">{PAGE_CONTENT.separatorText}</span>
-              <Separator className="flex-1" />
-            </div>
-          )}
-
-          <RegisterForm />
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            {PAGE_CONTENT.loginPrompt}{" "}
-            <Link
-              href={ROUTES.login}
-              className="font-bold text-primary underline-offset-4 hover:underline"
-            >
-              {PAGE_CONTENT.loginLink}
-            </Link>
-          </p>
-
-          <p className="mt-6 text-center text-xs leading-5 text-slate-500">
-            Dengan mendaftar, kamu menyetujui{" "}
-            <Link href={ROUTES.terms} className="font-semibold text-primary underline-offset-4 transition-colors hover:underline">
-              Syarat & Ketentuan
-            </Link>{" "}
-            dan{" "}
-            <Link href={ROUTES.privacy} className="font-semibold text-primary underline-offset-4 transition-colors hover:underline">
-              Kebijakan Privasi
-            </Link>{" "}
-            {APP_CONFIG.name}.
-          </p>
+      {googleOAuthEnabled && (
+        <div className="my-5 flex items-center gap-3">
+          <Separator className="flex-1 bg-slate-200" />
+          <span className="whitespace-nowrap text-xs font-medium text-slate-400">{PAGE_CONTENT.separatorText}</span>
+          <Separator className="flex-1 bg-slate-200" />
         </div>
-      </section>
-    </main>
+      )}
+
+      <RegisterForm />
+
+      <p className="mt-6 text-center text-sm text-slate-500">
+        {PAGE_CONTENT.loginPrompt}{" "}
+        <Link
+          href={ROUTES.login}
+          className="font-semibold text-[#269DD8] underline-offset-4 transition-colors hover:text-[#1270A0] hover:underline"
+        >
+          {PAGE_CONTENT.loginLink}
+        </Link>
+      </p>
+
+      <p className="mt-5 text-center text-xs leading-5 text-slate-500">
+        Dengan mendaftar, kamu menyetujui{" "}
+        <Link href={ROUTES.terms} className="font-semibold text-[#269DD8] underline-offset-4 transition-colors hover:text-[#1270A0] hover:underline">
+          Syarat & Ketentuan
+        </Link>{" "}
+        dan{" "}
+        <Link href={ROUTES.privacy} className="font-semibold text-[#269DD8] underline-offset-4 transition-colors hover:text-[#1270A0] hover:underline">
+          Kebijakan Privasi
+        </Link>{" "}
+        {APP_CONFIG.name}.
+      </p>
+    </AuthPageShell>
   );
 }

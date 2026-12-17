@@ -75,33 +75,33 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
     <Sidebar
       collapsible="icon"
       variant="sidebar"
-      className="border-sidebar-border"
+      className="border-sidebar-border [&_[data-sidebar=sidebar]]:bg-[linear-gradient(180deg,#1270A0_0%,#1A8CC8_55%,#1E8EC4_100%)]"
       style={{
-        "--sidebar": "#064B87",
-        "--sidebar-foreground": "#F5FAFF",
-        "--sidebar-primary": "#1B78BD",
+        "--sidebar": "#1270A0",
+        "--sidebar-foreground": "#FFFFFF",
+        "--sidebar-primary": "#269DD8",
         "--sidebar-primary-foreground": "#FFFFFF",
-        "--sidebar-accent": "rgba(45, 129, 196, 0.38)",
+        "--sidebar-accent": "rgba(255, 255, 255, 0.14)",
         "--sidebar-accent-foreground": "#FFFFFF",
-        "--sidebar-border": "rgba(255, 255, 255, 0.1)",
-        "--sidebar-ring": "#91C9F0",
+        "--sidebar-border": "rgba(255, 255, 255, 0.16)",
+        "--sidebar-ring": "#BAE6FD",
       } as React.CSSProperties}
     >
-      <SidebarHeader className="px-4 pb-7 pt-6 group-data-[collapsible=icon]:px-2">
+      <SidebarHeader className="px-4 pb-6 pt-5 group-data-[collapsible=icon]:px-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
               size="lg"
               tooltip="ASNPedia"
-              className="h-12 gap-3 rounded-xl px-1 text-white hover:bg-transparent hover:text-white active:bg-transparent"
+              className="h-11 gap-2.5 rounded-xl px-1 text-white hover:bg-transparent hover:text-white active:bg-transparent"
             >
               <Link href="/dashboard" aria-label="ASNPedia, ringkasan dashboard">
                 <BrandLogo
                   tone="inverse"
-                  className="gap-3"
-                  markClassName="size-10 group-data-[collapsible=icon]:size-8"
-                  textClassName="text-xl group-data-[collapsible=icon]:hidden"
+                  className="gap-2.5"
+                  markClassName="size-9 rounded-[10px] shadow-xs group-data-[collapsible=icon]:size-8"
+                  textClassName="text-lg tracking-[-0.025em] group-data-[collapsible=icon]:hidden"
                 />
               </Link>
             </SidebarMenuButton>
@@ -109,13 +109,13 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="px-2">
+      <SidebarContent className="px-2.5">
         <SidebarGroup className="p-0">
-          <SidebarGroupLabel className="px-4 pb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45 group-data-[collapsible=icon]:hidden">
+          <SidebarGroupLabel className="px-3.5 pb-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/60 group-data-[collapsible=icon]:hidden">
             Menu utama
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu className="gap-1.5">
+            <SidebarMenu className="gap-1">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -124,7 +124,7 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
                       asChild
                       tooltip={item.title}
                       isActive={activeItem === item.id}
-                      className="h-12 gap-3 rounded-xl px-4 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white data-[active=true]:bg-purple-600/55 data-[active=true]:text-white data-[active=true]:shadow-sm"
+                      className="h-11 gap-3 rounded-xl px-3.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/12 hover:text-white data-[active=true]:bg-white/20 data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-2xs"
                     >
                       <Link
                         href={item.href}
@@ -132,7 +132,7 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
                           if (isMobile) setOpenMobile(false);
                         }}
                       >
-                        <Icon className="size-5 shrink-0 group-data-[collapsible=icon]:size-4" aria-hidden="true" />
+                        <Icon className="size-[18px] shrink-0 group-data-[collapsible=icon]:size-4" aria-hidden="true" />
                         <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -147,29 +147,29 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
       <SidebarFooter className="mt-auto px-3 pb-4 pt-3 group-data-[collapsible=icon]:px-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton aria-label={`Menu akun ${userName}`} className="h-[60px] rounded-2xl border border-white/10 bg-white/5 px-3 text-white hover:bg-white/10 hover:text-white group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!">
-              <Avatar className="size-10 border border-white/15 group-data-[collapsible=icon]:size-8">
+            <SidebarMenuButton aria-label={`Menu akun ${userName}`} className="h-14 rounded-xl border border-white/20 bg-white/10 px-3 text-white hover:bg-white/16 hover:text-white group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!">
+              <Avatar className="size-9 border border-white/25 group-data-[collapsible=icon]:size-8">
                 <AvatarImage src={userImage ?? undefined} alt={`Profil ${userName}`} />
-                <AvatarFallback className="bg-purple-500/30 text-xs font-bold text-white">
+                <AvatarFallback className="bg-white/20 text-xs font-bold text-white">
                   {initials || "IH"}
                 </AvatarFallback>
               </Avatar>
               <span className="min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
                 <span className="block truncate text-sm font-semibold">{userName}</span>
-                <span className="block text-[11px] font-medium text-white/55 md:text-[10px]">
+                <span className="block text-[11px] font-medium text-white/70">
                   {isAdmin ? "Akun admin" : "Akun peserta"}
                 </span>
               </span>
-              <ChevronDown className="size-4 text-white/70 group-data-[collapsible=icon]:hidden" aria-hidden="true" />
+              <ChevronDown className="size-4 text-white/75 group-data-[collapsible=icon]:hidden" aria-hidden="true" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="w-60 rounded-xl border-purple-200 p-1.5 shadow-xl">
+          <DropdownMenuContent side="top" align="start" className="w-60 rounded-xl border-sky-100 p-1.5 shadow-xl">
             {userEmail ? (
               <>
-                <DropdownMenuLabel className="truncate px-2.5 py-2 font-normal">
+                <DropdownMenuLabel className="truncate px-2.5 py-2 font-normal text-slate-600">
                   {userEmail}
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-purple-100" />
+                <DropdownMenuSeparator className="bg-sky-100" />
               </>
             ) : null}
             {isAdmin ? (
@@ -207,7 +207,7 @@ export function DashboardMobileNav() {
   return (
     <nav
       aria-label="Navigasi dashboard"
-      className="fixed inset-x-0 bottom-0 z-50 h-[calc(4.5rem+env(safe-area-inset-bottom))] border-t border-purple-100 bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-18px_rgba(16,55,89,0.22)] backdrop-blur supports-backdrop-filter:bg-background/85 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 h-[calc(4.5rem+env(safe-area-inset-bottom))] border-t border-sky-100 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-18px_rgba(18,112,160,0.2)] backdrop-blur supports-backdrop-filter:bg-white/85 md:hidden"
     >
       <div className="mx-auto flex h-full max-w-lg items-stretch justify-around px-2">
         {NAV_ITEMS.map((item) => {
@@ -232,10 +232,10 @@ export function DashboardMobileNav() {
 
                 setPendingNavigation({ fromPath: pathname, item: item.id });
               }}
-              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-semibold touch-manipulation transition-[color,transform] duration-100 ease-out active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary motion-reduce:transition-none ${isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-semibold touch-manipulation transition-[color,transform] duration-100 ease-out active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#269DD8] motion-reduce:transition-none ${isActive ? "text-[#269DD8]" : "text-slate-500 hover:text-slate-800"}`}
             >
               <span
-                className={`flex min-w-14 items-center justify-center rounded-full px-4 py-1 transition-colors duration-100 ${isActive ? "bg-primary/10" : "active:bg-primary/10"}`}
+                className={`flex min-w-14 items-center justify-center rounded-full px-4 py-1 transition-colors duration-100 ${isActive ? "bg-[#269DD8]/10" : "active:bg-[#269DD8]/10"}`}
               >
                 <Icon className="size-5" aria-hidden="true" />
               </span>

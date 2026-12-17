@@ -210,7 +210,7 @@ export async function cancelMidtransSnapSession(token: string): Promise<SnapSess
   const response = await fetch(`${getMidtransSnapBaseUrl()}/transactions/${encodeURIComponent(token)}/cancel`, {
     method: "POST",
     headers: {
-      Authorization: getServerKey(),
+      Authorization: getBasicAuthorization(),
       Accept: "application/json",
       "Content-Type": "application/json",
     },

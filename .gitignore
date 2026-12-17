@@ -42,5 +42,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local tryout question bank drafts
-/data/soal tryout/
+# local tryout question bank drafts and Midtrans merchant documents
+/data/

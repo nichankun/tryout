@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AUTH_INPUT_CLASS, AUTH_SUBMIT_BUTTON_CLASS, getAuthLabelClass } from "@/components/auth/auth-styles";
 import { forgotPasswordAction } from "@/lib/actions/auth";
 
 // ==========================================
@@ -88,14 +89,14 @@ export default function LupaPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-card p-8 rounded-2xl shadow-xl border border-border space-y-6">
+    <div className="flex min-h-screen items-center justify-center bg-[#F4F9FD] p-6">
+      <div className="w-full max-w-md space-y-6 rounded-2xl border border-sky-100 bg-white p-8 shadow-[0_20px_50px_-24px_rgba(18,112,160,0.18)]">
         
         <div className="space-y-2 text-center">
-          <h1 className="text-2xl font-bold text-card-foreground">
+          <h1 className="text-2xl font-bold tracking-[-0.025em] text-slate-800">
             {PAGE_CONTENT.title}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-slate-500">
             {isSubmitted ? PAGE_CONTENT.subtitleSuccess : PAGE_CONTENT.subtitleDefault}
           </p>
         </div>
@@ -119,7 +120,7 @@ export default function LupaPasswordPage() {
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="email" className={errors.email ? "text-destructive" : ""}>
+              <Label htmlFor="email" className={getAuthLabelClass(!!errors.email)}>
                 {PAGE_CONTENT.emailLabel}
               </Label>
               <Input
@@ -129,7 +130,7 @@ export default function LupaPasswordPage() {
                 disabled={isSubmitting}
                 autoFocus
                 aria-invalid={!!errors.email}
-                className="h-11 rounded-xl"
+                className={AUTH_INPUT_CLASS}
                 {...register("email")}
               />
               {errors.email && (
@@ -142,7 +143,7 @@ export default function LupaPasswordPage() {
             <Button 
               type="submit" 
               disabled={isSubmitting} 
-              className="w-full h-11 rounded-xl font-bold"
+              className={AUTH_SUBMIT_BUTTON_CLASS}
             >
               {isSubmitting ? (
                 <>
@@ -159,7 +160,7 @@ export default function LupaPasswordPage() {
         <div className="text-center pt-2">
           <Link 
             href={ROUTES.login} 
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary font-semibold transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#269DD8] transition-colors hover:text-[#1270A0]"
           >
             <ArrowLeft className="w-4 h-4" /> {PAGE_CONTENT.backToLogin}
           </Link>

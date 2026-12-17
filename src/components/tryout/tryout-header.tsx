@@ -76,7 +76,7 @@ export const TryoutHeader = React.memo(({
       {/* Latar penuh solid (hilang saat disembunyikan agar tidak menutupi teks soal) */}
       <div
         aria-hidden="true"
-        className={`absolute inset-x-0 top-0 h-11 border-b border-purple-200 bg-background shadow-xs transition-all duration-200 motion-reduce:transition-none ${
+        className={`absolute inset-x-0 top-0 h-11 border-b border-sky-100 bg-background shadow-xs transition-all duration-200 motion-reduce:transition-none ${
           isCompactFloating
             ? "-translate-y-full opacity-0 pointer-events-none"
             : "translate-y-0 opacity-100 pointer-events-auto"
@@ -92,7 +92,7 @@ export const TryoutHeader = React.memo(({
               : "translate-y-0 opacity-100 pointer-events-auto"
           }`}
         >
-          <div className="shrink-0 rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+          <div className="shrink-0 rounded-md bg-[#269DD8] px-2 py-0.5 text-xs font-semibold text-white">
             {TEXT_CONTENT.headerBadge}
           </div>
           <div className="hidden min-w-0 items-center gap-2 sm:flex">
@@ -110,7 +110,7 @@ export const TryoutHeader = React.memo(({
         <div
           className={`pointer-events-auto flex shrink-0 items-center gap-1.5 transition-all duration-200 motion-reduce:transition-none ${
             isCompactFloating
-              ? "mt-1 rounded-full border border-purple-200 bg-background/95 px-2 py-1 shadow-md"
+              ? "mt-1 rounded-full border border-sky-200 bg-background/95 px-2 py-1 shadow-md"
               : ""
           }`}
         >
@@ -118,12 +118,12 @@ export const TryoutHeader = React.memo(({
             <Button
               type="button"
               variant="outline"
-              className="h-7 shrink-0 gap-1 rounded-md border-purple-200 px-2 text-[11px] font-semibold text-primary hover:bg-purple-50 hover:text-primary lg:hidden"
+              className="h-7 shrink-0 gap-1 rounded-md border-sky-200 px-2 text-[11px] font-semibold text-[#1270A0] hover:bg-sky-50 hover:text-[#1270A0] lg:hidden"
               aria-label={`Buka navigasi soal. Soal ${currentQuestionNumber} dari ${totalQuestions} sedang dibuka.`}
             >
               <LayoutGrid className="size-3.5" aria-hidden="true" />
               <span className="sr-only sm:not-sr-only">Soal</span>
-              <span className="rounded bg-primary/10 px-1 py-0.5 text-[10px] tabular-nums">
+              <span className="rounded bg-[#269DD8]/10 px-1 py-0.5 text-[10px] tabular-nums">
                 {String(currentQuestionNumber).padStart(2, "0")}/{totalQuestions}
               </span>
             </Button>
@@ -140,7 +140,7 @@ export const TryoutHeader = React.memo(({
                 onClick={handleToggleHeader}
                 aria-label={isCompactFloating ? "Tampilkan header ujian" : "Sembunyikan header agar jarak pandang lebih luas"}
                 aria-expanded={!isCompactFloating}
-                className="rounded-md text-muted-foreground hover:bg-purple-50 hover:text-primary"
+                className="rounded-md text-muted-foreground hover:bg-sky-50 hover:text-[#1270A0]"
               >
                 {isCompactFloating ? (
                   <ChevronDown className="size-4" aria-hidden="true" />

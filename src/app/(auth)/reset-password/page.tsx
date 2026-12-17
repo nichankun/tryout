@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AUTH_INPUT_CLASS, AUTH_SUBMIT_BUTTON_CLASS, getAuthLabelClass } from "@/components/auth/auth-styles";
 import { resetPasswordAction } from "@/lib/actions/auth";
 
 // ==========================================
@@ -126,12 +127,12 @@ export default function ResetPasswordPage({ searchParams }: ResetProps) {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-card p-8 rounded-2xl shadow-xl border border-border space-y-6">
+    <div className="flex min-h-screen items-center justify-center bg-[#F4F9FD] p-6">
+      <div className="w-full max-w-md space-y-6 rounded-2xl border border-sky-100 bg-white p-8 shadow-[0_20px_50px_-24px_rgba(18,112,160,0.18)]">
         
         <div className="space-y-2 text-center">
-          <h1 className="text-2xl font-bold text-card-foreground">{PAGE_CONTENT.title}</h1>
-          <p className="text-sm text-muted-foreground">{PAGE_CONTENT.subtitle}</p>
+          <h1 className="text-2xl font-bold tracking-[-0.025em] text-slate-800">{PAGE_CONTENT.title}</h1>
+          <p className="text-sm text-slate-500">{PAGE_CONTENT.subtitle}</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -145,7 +146,7 @@ export default function ResetPasswordPage({ searchParams }: ResetProps) {
 
           {/* PASSWORD BARU */}
           <div className="space-y-1.5">
-            <Label htmlFor="password" className={errors.password ? "text-destructive" : ""}>
+            <Label htmlFor="password" className={getAuthLabelClass(!!errors.password)}>
               {PAGE_CONTENT.passwordLabel}
             </Label>
             <div className="relative">
@@ -156,14 +157,14 @@ export default function ResetPasswordPage({ searchParams }: ResetProps) {
                 disabled={isSubmitting}
                 autoFocus
                 aria-invalid={!!errors.password}
-                className="h-11 rounded-xl pr-11"
+                className={`${AUTH_INPUT_CLASS} pr-11`}
                 {...register("password")}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 disabled={isSubmitting}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition disabled:opacity-50"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-[#1270A0] disabled:opacity-50"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -177,7 +178,7 @@ export default function ResetPasswordPage({ searchParams }: ResetProps) {
 
           {/* KONFIRMASI PASSWORD BARU */}
           <div className="space-y-1.5">
-            <Label htmlFor="confirmPassword" className={errors.confirmPassword ? "text-destructive" : ""}>
+            <Label htmlFor="confirmPassword" className={getAuthLabelClass(!!errors.confirmPassword)}>
               {PAGE_CONTENT.confirmLabel}
             </Label>
             <Input
@@ -186,7 +187,7 @@ export default function ResetPasswordPage({ searchParams }: ResetProps) {
               placeholder={PAGE_CONTENT.confirmPlaceholder}
               disabled={isSubmitting}
               aria-invalid={!!errors.confirmPassword}
-              className="h-11 rounded-xl"
+              className={AUTH_INPUT_CLASS}
               {...register("confirmPassword")}
             />
             {errors.confirmPassword && (
@@ -199,7 +200,7 @@ export default function ResetPasswordPage({ searchParams }: ResetProps) {
           <Button 
             type="submit" 
             disabled={isSubmitting} 
-            className="w-full h-11 rounded-xl font-bold"
+            className={AUTH_SUBMIT_BUTTON_CLASS}
           >
             {isSubmitting ? (
               <>

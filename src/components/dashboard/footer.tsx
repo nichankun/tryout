@@ -1,12 +1,9 @@
-// src/components/dashboard/footer.tsx
-const APP_CONFIG = { name: "ASNPedia" };
-
 export function DashboardFooter() {
   return (
-    <footer className="border-t border-border/70 bg-background py-5">
+    <footer className="border-t border-sky-100 bg-white py-4">
       <div className="mx-auto px-4 text-center md:px-6">
-        <p className="text-xs text-muted-foreground">
-          © 2026 {APP_CONFIG.name} · Dibuat dengan semangat untuk mencerdaskan calon abdi negara.
+        <p className="text-xs text-slate-500">
+          {new Date().getFullYear()} © <strong className="font-semibold text-slate-700">ASNPedia</strong>
         </p>
       </div>
     </footer>

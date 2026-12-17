@@ -21,6 +21,7 @@ import { Separator } from "@/components/ui/separator";
 import { SERVICE_FEE } from "@/lib/constants/billing";
 import { TIMER_CONFIG } from "@/types/tryout";
 import { getDiscountPercentage } from "@/lib/pricing";
+import { parsePositiveIntId } from "@/lib/validation";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI
@@ -38,9 +39,9 @@ const ROUTES = {
 } as const;
 
 const TEXT_CONTENT = {
-  metaTitleDefault: `Checkout — ${APP_CONFIG.name}`,
-  metaTitlePkg: (title: string) => `Checkout: ${title} — ${APP_CONFIG.name}`,
-  metaTitleFallback: `Checkout Tryout — ${APP_CONFIG.name}`,
+  metaTitleDefault: "Checkout",
+  metaTitlePkg: (title: string) => `Checkout: ${title}`,
+  metaTitleFallback: "Checkout Tryout",
   pageTitle: "Selesaikan Pembayaran",
   pageSubtitle: "Satu langkah lagi untuk mulai tryout kamu.",
   sectionDetail: "Detail Paket",
@@ -76,8 +77,8 @@ export async function generateMetadata({
   params,
 }: CheckoutPageProps): Promise<Metadata> {
   const { id } = await params;
-  const volumeId = parseInt(id, 10);
-  if (isNaN(volumeId)) return { title: TEXT_CONTENT.metaTitleDefault };
+  const volumeId = parsePositiveIntId(id);
+  if (!volumeId) return { title: TEXT_CONTENT.metaTitleDefault };
 
   // OPTIMASI: Drizzle Relational Query untuk syntax lebih rapi dan seleksi parsial
   const pkg = await db.query.tryoutPackages.findFirst({
@@ -99,8 +100,8 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
   // ── 1. PARALLEL RESOLUTION (Sesi & Params) ──
   const [resolvedParams, session] = await Promise.all([params, auth()]);
   
-  const volumeId = parseInt(resolvedParams.id, 10);
-  if (isNaN(volumeId) || volumeId < 1) notFound();
+  const volumeId = parsePositiveIntId(resolvedParams.id);
+  if (!volumeId) notFound();
 
   // ── 2. PROTEKSI SESI ──
   if (!session?.user?.id) redirect(ROUTES.loginRedirect(volumeId));

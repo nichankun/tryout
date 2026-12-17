@@ -27,8 +27,8 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
   return (
     <TooltipProvider delayDuration={0}>
       <SidebarProvider
-        style={{ "--sidebar-width": "17.6rem" } as CSSProperties}
-        className="bg-background"
+        style={{ "--sidebar-width": "16rem" } as CSSProperties}
+        className="bg-[#F4F9FD]"
       >
         <DashboardSidebar
           userName={user?.name ?? "Pengguna"}
@@ -36,8 +36,8 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
           userImage={user?.image}
           isAdmin={isAdmin}
         />
-        <SidebarInset className="flex min-h-svh min-w-0 flex-col bg-background pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-foreground antialiased md:pb-0">
-          <DashboardHeader isAdmin={isAdmin} />
+        <SidebarInset className="flex min-h-svh min-w-0 flex-col bg-[#F4F9FD] pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-slate-800 antialiased md:pb-0">
+          <DashboardHeader userName={user?.name ?? "Pengguna"} isAdmin={isAdmin} />
           <main className="flex min-w-0 flex-1 flex-col">{children}</main>
           <DashboardFooter />
         </SidebarInset>

@@ -28,6 +28,7 @@ import {
   type QuestionCategory,
   type QuestionSubcategory,
 } from "@/lib/constants/question-categories";
+import { MAX_POSTGRES_INT } from "@/lib/validation";
 
 // ==========================================
 // KONSTANTA & KONFIGURASI UMUM
@@ -113,7 +114,7 @@ const UpdateQuestionSchema = BaseQuestionSchema.extend({
   subkategori: z.enum(QUESTION_SUBCATEGORY_VALUES),
 }).superRefine(validateQuestionSubcategory);
 
-const BulkQuestionsSchema = z.array(BaseQuestionSchema.superRefine(validateQuestionSubcategory));
+const BulkQuestionsSchema = z.array(BaseQuestionSchema.superRefine(validateQuestionSubcategory)).max(1000);
 
 export type CreateQuestionInput = z.infer<typeof CreateQuestionSchema>;
 export type UpdateQuestionInput = z.infer<typeof UpdateQuestionSchema>;
@@ -225,6 +226,11 @@ export async function importBulkQuestionsAction(
   try {
     const actor = await requireAdminAccess();
 
+    const parsedPackageId = z.number().int().min(1).max(MAX_POSTGRES_INT).safeParse(packageId);
+    if (!parsedPackageId.success) {
+      return { success: false as const, error: ERROR_MESSAGES.invalidFormat };
+    }
+
     const parsed = BulkQuestionsSchema.safeParse(rawQuestions);
     if (!parsed.success) {
       console.error("Zod Validation Failed:", JSON.stringify(parsed.error.flatten(), null, 2));
@@ -239,26 +245,38 @@ export async function importBulkQuestionsAction(
       return { success: false as const, error: ERROR_MESSAGES.emptyImport };
     }
 
-    if (parsed.data.some((question) => !imagesBelongToPackage(packageId, question))) {
+    if (parsed.data.some((question) => !imagesBelongToPackage(parsedPackageId.data, question))) {
       return { success: false as const, error: ERROR_MESSAGES.invalidImage };
     }
 
     const insertPayload = parsed.data.map((q) => ({
-      packageId,
+      packageId: parsedPackageId.data,
       ...normalizeQuestionPayload(q),
     }));
 
-    await db.transaction(async (tx) => {
+    const imported = await db.transaction(async (tx) => {
+      const [targetPackage] = await tx
+        .select({ id: tryoutPackages.id })
+        .from(tryoutPackages)
+        .where(eq(tryoutPackages.id, parsedPackageId.data))
+        .limit(1);
+      if (!targetPackage) return false;
+
       await tx.insert(questions).values(insertPayload);
       await tx.insert(adminAuditLogs).values(createAdminAuditEntry(actor, {
         action: "question.imported",
         targetType: "package",
-        targetId: String(packageId),
-        metadata: { packageId, count: parsed.data.length },
+        targetId: String(parsedPackageId.data),
+        metadata: { packageId: parsedPackageId.data, count: parsed.data.length },
       }));
+      return true;
     });
 
-    revalidatePath(`/admin/packages/${packageId}`);
+    if (!imported) {
+      return { success: false as const, error: ERROR_MESSAGES.packageNotFound };
+    }
+
+    revalidatePath(`/admin/packages/${parsedPackageId.data}`);
     return { success: true as const, totalImported: parsed.data.length };
   } catch (error: unknown) {
     return handleActionError(error);
