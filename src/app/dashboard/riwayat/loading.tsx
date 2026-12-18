@@ -1,60 +1,35 @@
-/**
- * app/riwayat/loading.tsx
- * 
- * Loading Skeleton Riwayat Component (Next.js Suspense Engine).
- * Ditampilkan secara otomatis sebagai fallback layout sewaktu halaman rekapitulasi 
- * riwayat ujian tryout (`page.tsx`) sedang melakukan streaming data dari database di sisi server.
- */
-
 import { Skeleton } from "@/components/ui/skeleton";
 
-// ==========================================
-// KONSTANTA & KONFIGURASI (Bebas Hardcode)
-// ==========================================
-const SKELETON_CONFIG = {
-  statCardsCount: 4,
-  historyRowsCount: 5,
-} as const;
-
-// ==========================================
-// KOMPONEN UTAMA
-// ==========================================
 export default function RiwayatLoading() {
   return (
-    <div className="min-h-screen bg-background py-10 px-4 md:px-8 text-foreground antialiased">
-      <div className="max-w-5xl mx-auto space-y-8">
+    <div className="min-h-full bg-[#F4F9FD]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+        <Skeleton className="h-7 w-36 rounded-lg bg-sky-100/70" />
 
-        {/* 1. SKELETON HEADER PANEL */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="space-y-2">
-            <Skeleton className="h-8 w-44" />
-            <Skeleton className="h-4 w-56" />
-          </div>
-          <Skeleton className="h-10 w-36 rounded-xl self-start sm:self-auto" />
-        </div>
-
-        {/* 2. SKELETON GRID KARTU STATISTIK OVERVIEW */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {Array.from({ length: SKELETON_CONFIG.statCardsCount }).map((_, i) => (
-            <Skeleton key={`stat-card-${i}`} className="h-24 rounded-2xl" />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <Skeleton
+              key={`riwayat-stat-${index}`}
+              className="h-24 rounded-2xl border border-sky-100 bg-white"
+            />
           ))}
         </div>
 
-        {/* 3. SKELETON TABEL / LIST REKAP RIWAYAT UTAMA */}
-        <div className="bg-card rounded-2xl border border-border overflow-hidden shadow-sm">
-          {/* Header Kontainer List */}
-          <div className="px-5 py-3 border-b border-border">
-            <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-16 w-full rounded-2xl border border-sky-100 bg-white" />
+
+        <div className="overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-[0_12px_32px_-24px_rgba(18,112,160,0.2)]">
+          <div className="border-b border-sky-100 bg-[#F7FBFE] px-5 py-3.5">
+            <Skeleton className="h-5 w-40 rounded-md bg-sky-100/70" />
           </div>
-          
-          {/* Baris List Item Riwayat */}
-          <div className="p-4 space-y-3">
-            {Array.from({ length: SKELETON_CONFIG.historyRowsCount }).map((_, i) => (
-              <Skeleton key={`history-row-${i}`} className="h-12 w-full rounded-lg" />
+          <div className="space-y-3 p-5">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <Skeleton
+                key={`riwayat-row-${index}`}
+                className="h-12 w-full rounded-xl bg-[#F7FBFE]"
+              />
             ))}
           </div>
         </div>
-
       </div>
     </div>
   );

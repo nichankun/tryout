@@ -31,19 +31,21 @@ export default async function PaymentConfirmationPage({ params, searchParams }: 
   if (!order) notFound();
 
   return (
-    <main className="container mx-auto flex min-h-[70vh] items-center justify-center px-4 py-12">
-      <OrderStatus
-        orderId={order.id}
-        packageId={packageId}
-        initialOrder={{
-          id: order.id,
-          status: order.status,
-          amount: order.amount,
-          paidAt: order.paidAt?.toISOString() ?? null,
-          reconciliationRequired: order.reconciliationRequired,
-          packageTitle: order.package?.title ?? "Paket Tryout",
-        }}
-      />
+    <main className="min-h-screen bg-[#F4F9FD] px-4 py-12">
+      <div className="mx-auto flex min-h-[70vh] max-w-xl items-center justify-center">
+        <OrderStatus
+          orderId={order.id}
+          packageId={packageId}
+          initialOrder={{
+            id: order.id,
+            status: order.status,
+            amount: order.amount,
+            paidAt: order.paidAt?.toISOString() ?? null,
+            reconciliationRequired: order.reconciliationRequired,
+            packageTitle: order.package?.title ?? "Paket Tryout",
+          }}
+        />
+      </div>
     </main>
   );
 }

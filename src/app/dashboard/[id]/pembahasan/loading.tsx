@@ -1,69 +1,45 @@
-/**
- * app/tryout/[id]/pembahasan/loading.tsx
- * 
- * Loading Skeleton Halaman Pembahasan Tryout (Next.js Suspense Engine).
- * Ditampilkan secara otomatis sebagai fallback layout interaktif sewaktu halaman review 
- * analisis hasil dan pembahasan kunci jawaban (`page.tsx`) sedang memuat data dari database.
- */
-
 import { Skeleton } from "@/components/ui/skeleton";
 
-// ==========================================
-// KONSTANTA & KONFIGURASI (Bebas Hardcode)
-// ==========================================
-const SKELETON_CONFIG = {
-  statCardsCount: 3,     // Jumlah kartu metrik ringkasan nilai/skor subtest (TWK, TIU, TKP)
-  questionCardsCount: 3, // Jumlah placeholder container pembahasan soal yang di-render awal
-  optionsCount: 4,       // Jumlah baris opsi pilihan jawaban per nomor soal
-} as const;
-
-// ==========================================
-// KOMPONEN UTAMA
-// ==========================================
 export default function PembahasanLoading() {
   return (
-    <div className="min-h-screen bg-background py-10 px-4 md:px-8 text-foreground antialiased">
-      <div className="max-w-4xl mx-auto space-y-8">
-        
-        {/* 1. TOP UTILITY ACTIONS BAR */}
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-8 w-36 rounded-xl" />
-          <Skeleton className="h-7 w-28 rounded-full" />
+    <div className="min-h-full bg-[#F4F9FD]">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+        <div className="flex items-center justify-between gap-3">
+          <Skeleton className="h-6 w-44 rounded-lg bg-sky-100/70" />
+          <Skeleton className="h-7 w-20 rounded-lg bg-sky-100/70" />
         </div>
 
-        {/* 2. TITLE SECTION SKELETON */}
-        <div className="space-y-1.5">
-          <Skeleton className="h-8 w-52" />
-          <Skeleton className="h-4 w-40" />
-        </div>
+        <Skeleton className="h-7 w-52 rounded-lg bg-sky-100/70" />
 
-        {/* 3. KARTU METRIK STATISTIK RINGKASAN SUBTEST */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {Array.from({ length: SKELETON_CONFIG.statCardsCount }).map((_, i) => (
-            <Skeleton key={`stat-card-${i}`} className="h-24 rounded-2xl" />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <Skeleton
+              key={`pembahasan-stat-${index}`}
+              className="h-24 rounded-2xl border border-sky-100 bg-white"
+            />
           ))}
         </div>
 
-        {/* 4. LISTING BLOK KARTU SOAL & PEMBAHASAN DETAIL */}
-        {Array.from({ length: SKELETON_CONFIG.questionCardsCount }).map((_, i) => (
-          <div 
-            key={`question-card-${i}`} 
-            className="bg-card rounded-2xl border border-border overflow-hidden shadow-sm"
+        <Skeleton className="h-16 w-full rounded-2xl border border-sky-100 bg-white" />
+
+        {Array.from({ length: 2 }).map((_, index) => (
+          <div
+            key={`pembahasan-group-${index}`}
+            className="overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-[0_12px_32px_-24px_rgba(18,112,160,0.2)]"
           >
-            {/* Header Bagian Atas Kartu Pembahasan Soal */}
-            <div className="px-5 py-3 border-b border-border bg-muted/20">
-              <Skeleton className="h-5 w-48" />
+            <div className="border-b border-sky-100 bg-[#F7FBFE] px-5 py-3.5">
+              <Skeleton className="h-5 w-48 rounded-md bg-sky-100/70" />
             </div>
-            
-            {/* Area List Baris Pilihan Jawaban */}
-            <div className="p-4 space-y-3">
-              {Array.from({ length: SKELETON_CONFIG.optionsCount }).map((_, j) => (
-                <Skeleton key={`option-${i}-${j}`} className="h-12 w-full rounded-xl" />
+            <div className="space-y-3 p-5">
+              {Array.from({ length: 4 }).map((__, row) => (
+                <Skeleton
+                  key={`pembahasan-row-${index}-${row}`}
+                  className="h-14 w-full rounded-xl bg-[#F7FBFE]"
+                />
               ))}
             </div>
           </div>
         ))}
-        
       </div>
     </div>
   );

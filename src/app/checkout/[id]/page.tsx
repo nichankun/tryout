@@ -13,9 +13,8 @@ import { auth } from "@/auth";
 import { db } from "@/db";
 import { questions, tryoutPackages, userAccess } from "@/db/database/schema";
 import { eq, and, count } from "drizzle-orm";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { CheckCircle2, ChevronLeft } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { Separator } from "@/components/ui/separator";
 import { SERVICE_FEE } from "@/lib/constants/billing";
@@ -35,7 +34,7 @@ const APP_CONFIG = {
 const ROUTES = {
   loginRedirect: (id: number) => `/login?callbackUrl=/checkout/${id}`,
   tryoutDashboard: (id: number) => `/tryout/${id}`,
-  dashboard: "/dashboard",
+  packages: "/dashboard/paket",
 } as const;
 
 const TEXT_CONTENT = {
@@ -163,63 +162,55 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground py-10 px-4 md:px-8">
-      <div className="max-w-4xl mx-auto space-y-8">
+    <div className="min-h-screen bg-[#F4F9FD] px-4 py-6 text-slate-800 sm:px-6 lg:py-10">
+      <div className="mx-auto max-w-4xl space-y-5">
 
-        {/* BAR UTAMA NAVIGASI ATAS */}
-        <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            asChild
-            className="rounded-full text-muted-foreground hover:text-foreground"
+        {/* BAR NAVIGASI ATAS */}
+        <div className="space-y-3">
+          <Link
+            href={ROUTES.packages}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-[#1270A0]"
           >
-            <Link href={ROUTES.dashboard} aria-label="Kembali ke dashboard">
-              <ChevronLeft className="w-5 h-5" />
-            </Link>
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              {TEXT_CONTENT.pageTitle}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {TEXT_CONTENT.pageSubtitle}
-            </p>
-          </div>
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            Kembali ke Paket Tryout
+          </Link>
+          <h1 className="text-lg font-semibold tracking-[-0.015em] text-slate-800 sm:text-xl">
+            {TEXT_CONTENT.pageTitle}
+          </h1>
         </div>
 
         {/* LAYOUT GRID UTAMA HALAMAN CHECKOUT */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-5">
 
           {/* SISI KIRI: PANEL DETAIL PAKET & KOMPONEN FORMULIR TRANSAKSI */}
-          <div className="md:col-span-3 space-y-6">
-            <Card className="rounded-2xl border-border bg-card shadow-sm">
-              <CardContent className="p-6 space-y-6">
+          <div className="space-y-5 md:col-span-3">
+            <Card className="gap-0 rounded-2xl border border-sky-100 bg-white p-0 shadow-[0_12px_32px_-24px_rgba(18,112,160,0.2)] ring-0">
+              <CardContent className="space-y-5 p-5 sm:p-6">
                 <div>
-                  <h2 className="text-lg font-bold text-foreground mb-2">
+                  <h2 className="mb-2.5 text-sm font-bold text-slate-800">
                     {TEXT_CONTENT.sectionDetail}
                   </h2>
-                  <div className="bg-purple-50 p-4 rounded-xl border border-purple-200">
-                    <p className="font-semibold text-primary">{pkg.title}</p>
+                  <div className="rounded-xl border border-sky-100 bg-[#F7FBFE] p-4">
+                    <p className="text-sm font-bold text-[#1270A0]">{pkg.title}</p>
                     {pkg.description && (
-                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                      <p className="mt-1 text-xs leading-relaxed text-slate-500">
                         {pkg.description}
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-foreground/90">
+                <div className="space-y-2.5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     {TEXT_CONTENT.sectionBenefits}
                   </h3>
                   <ul className="space-y-2">
                     {benefits.map((benefit) => (
                       <li
                         key={benefit}
-                        className="flex items-start gap-3 text-sm text-muted-foreground"
+                        className="flex items-start gap-2.5 text-sm text-slate-600"
                       >
-                        <CheckCircle2 className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden="true" />
                         <span className="leading-relaxed">{benefit}</span>
                       </li>
                     ))}
@@ -241,46 +232,46 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
 
           {/* SISI KANAN: RINGKASAN REKAPITULASI BIAYA BELANJA */}
           <div className="md:col-span-2">
-            <Card className="rounded-2xl border-border bg-card shadow-sm sticky top-8">
-              <CardContent className="p-6 space-y-4">
-                <h2 className="text-lg font-bold text-foreground">
+            <Card className="sticky top-6 gap-0 rounded-2xl border border-sky-100 bg-white p-0 shadow-[0_12px_32px_-24px_rgba(18,112,160,0.2)] ring-0">
+              <CardContent className="space-y-4 p-5 sm:p-6">
+                <h2 className="text-sm font-bold text-slate-800">
                   {TEXT_CONTENT.summaryTitle}
                 </h2>
-                <div className="space-y-3 text-sm">
+                <div className="space-y-2.5 text-sm">
                   {discountPercentage !== null && pkg.originalPrice !== null ? (
                     <>
-                      <div className="flex justify-between text-muted-foreground">
+                      <div className="flex justify-between text-slate-500">
                         <span>Harga normal</span>
-                        <s>{formatMataUang(pkg.originalPrice)}</s>
+                        <s className="tabular-nums">{formatMataUang(pkg.originalPrice)}</s>
                       </div>
-                      <div className="flex justify-between font-semibold text-foreground">
+                      <div className="flex justify-between font-medium text-slate-700">
                         <span>Harga promo</span>
-                        <span>{formatMataUang(pkg.price)}</span>
+                        <span className="tabular-nums">{formatMataUang(pkg.price)}</span>
                       </div>
-                      <div className="flex justify-between text-rose-700">
+                      <div className="flex justify-between text-rose-600">
                         <span>Potongan ({discountPercentage}%)</span>
-                        <span>−{formatMataUang(pkg.originalPrice - pkg.price)}</span>
+                        <span className="tabular-nums">−{formatMataUang(pkg.originalPrice - pkg.price)}</span>
                       </div>
                     </>
                   ) : (
-                    <div className="flex justify-between text-muted-foreground">
+                    <div className="flex justify-between text-slate-500">
                       <span>{TEXT_CONTENT.labelItemPrice}</span>
-                      <span>{formatMataUang(pkg.price)}</span>
+                      <span className="font-medium tabular-nums text-slate-700">{formatMataUang(pkg.price)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-muted-foreground">
+                  <div className="flex justify-between text-slate-500">
                     <span>{TEXT_CONTENT.labelAdminFee}</span>
-                    <span>{formatMataUang(SERVICE_FEE)}</span>
+                    <span className="font-medium tabular-nums text-slate-700">{formatMataUang(SERVICE_FEE)}</span>
                   </div>
-                  <Separator />
-                  <div className="flex justify-between font-bold text-base text-foreground">
-                    <span>{TEXT_CONTENT.labelTotalPrice}</span>
-                    <span className="text-primary font-black">
+                  <Separator className="bg-sky-100" />
+                  <div className="flex items-baseline justify-between pt-0.5">
+                    <span className="text-sm font-bold text-slate-800">{TEXT_CONTENT.labelTotalPrice}</span>
+                    <span className="font-mono text-lg font-bold tabular-nums text-[#1270A0]">
                       {formatMataUang(totalPembayaran)}
                     </span>
                   </div>
                 </div>
-                <p className="text-xs text-center text-muted-foreground/60 leading-relaxed italic">
+                <p className="text-center text-xs leading-relaxed text-slate-400">
                   {TEXT_CONTENT.footerDisclaimer}
                 </p>
               </CardContent>

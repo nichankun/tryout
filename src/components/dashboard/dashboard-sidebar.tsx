@@ -39,7 +39,7 @@ import { BrandLogo } from "@/components/brand/brand-logo";
 
 const NAV_ITEMS = [
   { id: "overview", title: "Ringkasan", href: "/dashboard", icon: LayoutDashboard },
-  { id: "packages", title: "Paket tryout", href: "/dashboard/paket", icon: Package },
+  { id: "packages", title: "Paket Tryout", href: "/dashboard/paket", icon: Package },
   { id: "history", title: "Riwayat", href: "/dashboard/riwayat", icon: History },
   { id: "profile", title: "Profil", href: "/dashboard/profil", icon: UserRound },
 ] as const;
@@ -55,15 +55,27 @@ interface DashboardSidebarProps {
 
 function getActiveItem(pathname: string): NavItemId {
   if (pathname.startsWith("/dashboard/paket")) return "packages";
-  if (pathname.startsWith("/dashboard/riwayat")) return "history";
+  if (
+    pathname.startsWith("/dashboard/riwayat") ||
+    /^\/dashboard\/\d+\/(hasil|pembahasan)(?:\/|$)/.test(pathname)
+  ) {
+    return "history";
+  }
   if (pathname.startsWith("/dashboard/profil")) return "profile";
   return "overview";
 }
 
-export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = false }: DashboardSidebarProps) {
+export function DashboardSidebar({
+  userName,
+  userEmail,
+  userImage,
+  isAdmin = false,
+}: DashboardSidebarProps) {
   const pathname = usePathname();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { isMobile, setOpenMobile, state } = useSidebar();
   const activeItem = getActiveItem(pathname);
+  const isCollapsed = state === "collapsed" && !isMobile;
+
   const initials = userName
     .split(" ")
     .filter(Boolean)
@@ -71,6 +83,7 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+
   return (
     <Sidebar
       collapsible="icon"
@@ -87,20 +100,20 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
         "--sidebar-ring": "#BAE6FD",
       } as React.CSSProperties}
     >
-      <SidebarHeader className="px-4 pb-6 pt-5 group-data-[collapsible=icon]:px-2">
+      <SidebarHeader className="px-3 pb-5 pt-5 group-data-[collapsible=icon]:px-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
               size="lg"
-              tooltip="ASNPedia"
-              className="h-11 gap-2.5 rounded-xl px-1 text-white hover:bg-transparent hover:text-white active:bg-transparent"
+              tooltip={{ children: "ASNPedia", sideOffset: 10 }}
+              className="h-11 gap-2.5 rounded-xl px-2.5 text-white hover:bg-transparent hover:text-white active:bg-transparent group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
             >
               <Link href="/dashboard" aria-label="ASNPedia, ringkasan dashboard">
                 <BrandLogo
                   tone="inverse"
                   className="gap-2.5"
-                  markClassName="size-9 rounded-[10px] shadow-xs group-data-[collapsible=icon]:size-8"
+                  markClassName="size-8 rounded-[9px] shadow-xs"
                   textClassName="text-lg tracking-[-0.025em] group-data-[collapsible=icon]:hidden"
                 />
               </Link>
@@ -109,10 +122,10 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="px-2.5">
+      <SidebarContent className="px-3 group-data-[collapsible=icon]:px-2">
         <SidebarGroup className="p-0">
-          <SidebarGroupLabel className="px-3.5 pb-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/60 group-data-[collapsible=icon]:hidden">
-            Menu utama
+          <SidebarGroupLabel className="px-2.5 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/60 group-data-[collapsible=icon]:hidden">
+            Menu Utama
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
@@ -122,9 +135,9 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
                   <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
                       asChild
-                      tooltip={item.title}
+                      tooltip={{ children: item.title, sideOffset: 10 }}
                       isActive={activeItem === item.id}
-                      className="h-11 gap-3 rounded-xl px-3.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/12 hover:text-white data-[active=true]:bg-white/20 data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-2xs"
+                      className="h-10 gap-3 rounded-xl px-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/12 hover:text-white data-[active=true]:bg-white/20 data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-2xs group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
                     >
                       <Link
                         href={item.href}
@@ -147,11 +160,14 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
       <SidebarFooter className="mt-auto px-3 pb-4 pt-3 group-data-[collapsible=icon]:px-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton aria-label={`Menu akun ${userName}`} className="h-14 rounded-xl border border-white/20 bg-white/10 px-3 text-white hover:bg-white/16 hover:text-white group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!">
-              <Avatar className="size-9 border border-white/25 group-data-[collapsible=icon]:size-8">
+            <SidebarMenuButton
+              aria-label={`Menu akun ${userName}`}
+              className="h-14 gap-2.5 rounded-xl border border-white/20 bg-white/10 px-2.5 text-white transition-colors hover:bg-white/16 hover:text-white group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:rounded-full! group-data-[collapsible=icon]:border-0! group-data-[collapsible=icon]:bg-transparent! group-data-[collapsible=icon]:p-0!"
+            >
+              <Avatar className="size-8 shrink-0 border border-white/25">
                 <AvatarImage src={userImage ?? undefined} alt={`Profil ${userName}`} />
                 <AvatarFallback className="bg-white/20 text-xs font-bold text-white">
-                  {initials || "IH"}
+                  {initials || "AP"}
                 </AvatarFallback>
               </Avatar>
               <span className="min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
@@ -163,26 +179,34 @@ export function DashboardSidebar({ userName, userEmail, userImage, isAdmin = fal
               <ChevronDown className="size-4 text-white/75 group-data-[collapsible=icon]:hidden" aria-hidden="true" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="w-60 rounded-xl border-sky-100 p-1.5 shadow-xl">
-            {userEmail ? (
-              <>
-                <DropdownMenuLabel className="truncate px-2.5 py-2 font-normal text-slate-600">
+          <DropdownMenuContent
+            side={isCollapsed ? "right" : "top"}
+            align={isCollapsed ? "end" : "start"}
+            sideOffset={isCollapsed ? 12 : 8}
+            className="w-60 rounded-xl border-sky-100 bg-white p-1.5 shadow-[0_14px_34px_-16px_rgba(18,112,160,0.35)]"
+          >
+            <DropdownMenuLabel className="px-2.5 py-2 font-normal">
+              <span className="block truncate text-xs font-semibold text-slate-800">
+                {userName}
+              </span>
+              {userEmail ? (
+                <span className="mt-0.5 block truncate text-[11px] text-slate-500">
                   {userEmail}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-sky-100" />
-              </>
-            ) : null}
+                </span>
+              ) : null}
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator className="bg-sky-100" />
             {isAdmin ? (
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
+              <DropdownMenuItem asChild className="cursor-pointer rounded-lg text-xs font-medium text-slate-700 focus:bg-[#F7FBFE] focus:text-[#1270A0]">
                 <Link href="/admin">
-                  <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+                  <ShieldCheck className="size-4 text-[#269DD8]" aria-hidden="true" />
                   Panel Admin
                 </Link>
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem
               variant="destructive"
-              className="cursor-pointer rounded-lg"
+              className="cursor-pointer rounded-lg text-xs font-medium"
               onSelect={() => void logoutAction()}
             >
               <LogOut className="size-4" aria-hidden="true" />

@@ -21,47 +21,43 @@ export const TryoutPauseOverlay = React.memo(({
   const isOnline = typeof navigator !== "undefined" && navigator.onLine;
 
   return (
-    <div className="fixed inset-0 z-100 flex flex-col items-center justify-center bg-background/90 p-6 text-center backdrop-blur-md animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-100 flex items-center justify-center bg-[#F4F9FD]/90 p-5 backdrop-blur-md animate-in fade-in duration-300">
+      <div className="w-full max-w-md rounded-2xl border border-sky-100 bg-white p-6 text-center shadow-[0_20px_50px_-24px_rgba(18,112,160,0.35)] sm:p-8">
+        <div
+          className={`mx-auto mb-5 flex size-16 items-center justify-center rounded-2xl ${
+            isOffline ? "bg-rose-50 text-rose-600" : "bg-amber-50 text-amber-600"
+          }`}
+        >
+          {isOffline ? (
+            <WifiOff className="size-8 animate-pulse" aria-hidden="true" />
+          ) : (
+            <AlertCircle className="size-8 animate-pulse" aria-hidden="true" />
+          )}
+        </div>
 
-      {/* Icon dalam lingkaran berwarna */}
-      <div
-        className={`mb-6 flex h-24 w-24 items-center justify-center rounded-full ${
-          isOffline ? "bg-red-50" : "bg-amber-50"
-        }`}
-      >
-        {isOffline ? (
-          <WifiOff className="h-11 w-11 animate-pulse text-red-600" />
-        ) : (
-          <AlertCircle className="h-11 w-11 animate-pulse text-amber-600" />
-        )}
+        <h2 className="text-lg font-semibold tracking-tight text-slate-800 sm:text-xl">
+          Ujian Terhenti Sementara
+        </h2>
+
+        <p className="mt-2 text-sm leading-relaxed text-slate-500">
+          {isOffline
+            ? "Koneksi internet terputus. Waktu ujian tetap berjalan dan jawaban hanya tersimpan setelah tersambung kembali."
+            : "Sistem mendeteksi Anda berpindah dari halaman ujian. Waktu ujian tetap berjalan. Kembali ke halaman untuk melanjutkan."}
+        </p>
+
+        <Button
+          size="lg"
+          onClick={onResume}
+          disabled={!isOnline}
+          className={`mt-6 h-10 w-full rounded-xl text-sm font-semibold ${
+            isOnline
+              ? "bg-[#269DD8] text-white hover:bg-[#1A8CC8] active:bg-[#1270A0]"
+              : "cursor-not-allowed bg-sky-50 text-sky-300"
+          }`}
+        >
+          {isOnline ? "Saya Sudah Kembali Siap" : "Menunggu Koneksi..."}
+        </Button>
       </div>
-
-      {/* Judul */}
-      <h2 className="mb-3 text-xl font-bold leading-tight tracking-tight text-foreground md:text-2xl">
-        Ujian Terhenti Sementara
-      </h2>
-
-      {/* Deskripsi */}
-      <p className="mb-8 max-w-lg text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-        {isOffline
-          ? "Koneksi internet terputus. Waktu ujian tetap berjalan dan jawaban hanya tersimpan setelah tersambung kembali. Periksa jaringan sebelum melanjutkan."
-          : "Sistem mendeteksi Anda berpindah dari halaman ujian. Waktu ujian tetap berjalan. Kembali ke halaman untuk melanjutkan."}
-      </p>
-
-      {/* Tombol resume */}
-      <Button
-        size="lg"
-        onClick={onResume}
-        disabled={!isOnline}
-        className={`px-8 text-sm font-bold ${
-          isOnline
-            ? "bg-[#269DD8] text-white hover:bg-[#1A8CC8]"
-            : "cursor-not-allowed bg-sky-50 text-sky-300"
-        }`}
-      >
-        {isOnline ? "Saya Sudah Kembali Siap" : "Menunggu Koneksi..."}
-      </Button>
-
     </div>
   );
 });

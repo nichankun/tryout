@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { asc, count, eq } from "drizzle-orm";
 import {
@@ -8,7 +7,6 @@ import {
   ChartNoAxesColumnIncreasing,
   ChevronRight,
   Clock3,
-  Layers,
   Mail,
   Phone,
   Target,
@@ -16,14 +14,17 @@ import {
 import { db } from "@/db";
 import { questions, tryoutPackages } from "@/db/database/schema";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { SERVICE_FEE } from "@/lib/constants/billing";
 import { TIMER_CONFIG } from "@/types/tryout";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { HeroCatPreview } from "@/components/landing/hero-cat-preview";
+import { PackageCoverBanner } from "@/components/package/package-cover-banner";
+import { PACKAGE_CARD_CLASS, PackageMetaChips } from "@/components/package/package-meta-chips";
+import { getPackageCover } from "@/lib/constants/package-covers";
 import { getLegalConfig } from "@/lib/legal-config";
 import { createPublicPageMetadata, SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
-import { getDiscountPercentage } from "@/lib/pricing";
+import { formatIdr, getDiscountPercentage } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -57,12 +58,6 @@ const structuredData = {
   ],
 };
 
-const currency = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  maximumFractionDigits: 0,
-});
-
 const learningSteps = [
   {
     number: "01",
@@ -83,21 +78,6 @@ const learningSteps = [
     description: "Lihat skor akhir dan pembahasan tiap soal.",
   },
 ];
-
-const landingPackageCovers = [
-  {
-    image: "/package-covers/landing-nalar-blue.webp",
-    alt: "Balok dan bentuk geometri transparan dalam nuansa biru",
-  },
-  {
-    image: "/package-covers/landing-fokus-blue.webp",
-    alt: "Lingkaran fokus dan jalur cahaya keemasan",
-  },
-  {
-    image: "/package-covers/landing-progres-blue.webp",
-    alt: "Tangga progres dengan pita biru dan titik mint",
-  },
-] as const;
 
 export default async function HomePage() {
   const packageStats = await db
@@ -284,82 +264,80 @@ export default async function HomePage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="mx-0 mt-8 grid items-stretch gap-4 sm:-mx-[1.1vw] sm:mt-[clamp(2.5rem,5vw,5rem)] sm:gap-6 md:max-lg:grid-cols-2 lg:grid-cols-3 xl:gap-[1.5vw]">
+            <div className="mt-8 grid grid-cols-1 items-stretch gap-5 sm:mt-10 md:grid-cols-2 lg:grid-cols-3 xl:gap-6">
               {availablePackages.map((pkg, index) => {
-                const cover = landingPackageCovers[index % landingPackageCovers.length];
-                const volumeTitle = pkg.title.match(/^volume\s*(\d+)$/i);
-                const displayTitle = volumeTitle
-                  ? `Volume ${volumeTitle[1].padStart(2, "0")}`
-                  : pkg.title;
+                const cover = getPackageCover(null, index, pkg.title);
                 const discountPercentage = getDiscountPercentage(pkg.price, pkg.originalPrice);
                 const shortDesc = pkg.description?.trim();
+                const durationMinutes = Math.round(TIMER_CONFIG.durationSeconds / 60);
 
                 return (
-                  <Card
-                    key={pkg.id}
-                    className="group flex h-full flex-col gap-0 overflow-hidden rounded-[1.7rem] border border-sky-100 bg-white py-0 shadow-[0_14px_36px_-22px_rgba(18,112,160,0.18)] transition-all duration-300 hover:-translate-y-1 hover:border-[#269DD8]/50 hover:shadow-[0_20px_44px_-20px_rgba(38,157,216,0.25)]"
-                  >
-                    <div className="relative aspect-[2.08/1] overflow-hidden bg-[#269DD8]/10">
-                      <Image
-                        src={cover.image}
-                        alt={cover.alt}
-                        fill
-                        sizes="(max-width: 768px) 92vw, (max-width: 1023px) 45vw, 30vw"
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
-                      />
-                    </div>
+                  <Card key={pkg.id} className={PACKAGE_CARD_CLASS}>
+                    <PackageCoverBanner
+                      src={cover.image}
+                      alt={cover.alt}
+                      title={pkg.title}
+                      titleAs="h3"
+                      sizes="(max-width: 768px) 92vw, (max-width: 1023px) 45vw, 30vw"
+                    />
 
-                    <CardHeader className="gap-0 px-6 pb-0 pt-5 sm:px-8 sm:pt-6">
-                      <CardTitle className="line-clamp-2 break-words text-[clamp(1.25rem,1.55vw,1.5rem)] font-bold leading-snug tracking-tight text-slate-800" title={pkg.title}>
-                        {displayTitle}
-                      </CardTitle>
-                      <span className="mt-3 inline-flex w-fit items-center rounded-full bg-[#269DD8]/10 px-3 py-1.5 text-sm font-semibold leading-none text-[#1270A0]">
-                        TWK <span className="mx-2 text-[#269DD8]/60">·</span> TIU <span className="mx-2 text-[#269DD8]/60">·</span> TKP
-                      </span>
-                      {shortDesc && (
-                        <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-slate-600">
-                          {shortDesc}
-                        </p>
-                      )}
-                    </CardHeader>
+                    <CardContent className="flex flex-1 flex-col gap-3 p-5">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2.5">
+                          <span
+                            className={
+                              pkg.price === 0
+                                ? "inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-700"
+                                : "inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#1270A0]"
+                            }
+                          >
+                            {pkg.price === 0 ? "Akses gratis" : "Akses penuh"}
+                          </span>
 
-                    <CardContent className="mt-5 px-6 pb-0 sm:px-8">
-                      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-[clamp(0.875rem,1vw,1rem)] font-medium text-slate-800">
-                        <div className="flex items-center gap-3 whitespace-nowrap">
-                          <Layers className="h-5 w-5 shrink-0 text-[#269DD8]" aria-hidden />
-                          <span><strong className="font-bold">{pkg.questionCount}</strong> soal</span>
-                        </div>
-                        <span aria-hidden="true" className="h-8 w-px bg-sky-100" />
-                        <div className="flex items-center justify-end gap-3 whitespace-nowrap">
-                          <Clock3 className="h-5 w-5 shrink-0 text-[#269DD8]" aria-hidden />
-                          <span>{Math.round(TIMER_CONFIG.durationSeconds / 60)} menit</span>
-                        </div>
-                      </div>
-                      <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-2">
-                        <p className="text-[clamp(1.5rem,1.8vw,1.75rem)] font-bold leading-none tracking-tight text-slate-800">
-                          {pkg.price === 0 ? "Gratis" : currency.format(pkg.price)}
-                        </p>
-                        {discountPercentage !== null && pkg.originalPrice !== null && (
-                          <>
-                            <s className="text-sm font-medium text-slate-500">{currency.format(pkg.originalPrice)}</s>
-                            <span className="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-700">
+                          {discountPercentage !== null ? (
+                            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">
                               Hemat {discountPercentage}%
                             </span>
-                          </>
-                        )}
+                          ) : null}
+                        </div>
+
+                        <div className="space-y-0.5">
+                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                            <span className="font-mono text-lg font-bold tracking-tight tabular-nums text-slate-800">
+                              {pkg.price === 0 ? "Gratis" : formatIdr(pkg.price)}
+                            </span>
+                            {discountPercentage !== null && pkg.originalPrice !== null ? (
+                              <s className="text-xs font-medium text-slate-400">
+                                {formatIdr(pkg.originalPrice)}
+                              </s>
+                            ) : null}
+                          </div>
+                          {pkg.price > 0 && SERVICE_FEE > 0 ? (
+                            <p className="text-[11px] leading-4 text-slate-400">
+                              Biaya layanan {formatIdr(SERVICE_FEE)} ditambahkan saat checkout.
+                            </p>
+                          ) : null}
+                        </div>
                       </div>
-                      {pkg.price > 0 && SERVICE_FEE > 0 && (
-                        <p className="mt-2 text-xs leading-5 text-slate-500">
-                          Biaya layanan {currency.format(SERVICE_FEE)} ditambahkan saat checkout.
-                        </p>
-                      )}
+
+                      <p className="line-clamp-3 min-h-[3.75rem] text-sm leading-5 text-slate-500">
+                        {shortDesc || "Simulasi CAT SKD lengkap dengan skor otomatis dan pembahasan tiap soal."}
+                      </p>
+
+                      <PackageMetaChips
+                        questionCount={pkg.questionCount}
+                        durationMinutes={durationMinutes}
+                      />
                     </CardContent>
 
-                    <CardFooter className="mt-auto px-6 pb-6 pt-7 sm:px-7 sm:pb-7">
-                      <Button asChild className="h-12 w-full rounded-xl bg-[#269DD8] text-[clamp(1rem,1.05vw,1.125rem)] font-semibold text-white shadow-[0_10px_24px_-14px_rgba(18,112,160,0.65)] transition-all hover:bg-[#1A8CC8] active:bg-[#1270A0]">
+                    <CardFooter className="mt-auto p-5 pt-0">
+                      <Button
+                        asChild
+                        className="h-10 w-full rounded-xl bg-[#269DD8] text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-[#1A8CC8] active:bg-[#1270A0]"
+                      >
                         <Link href={`/checkout/${pkg.id}`}>
-                          {pkg.price === 0 ? "Mulai paket" : "Lihat paket"}
-                          <ArrowRight className="ml-3 h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden />
+                          {pkg.price === 0 ? "Mulai paket" : "Pilih paket"}
+                          <ArrowRight className="ml-2 size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                         </Link>
                       </Button>
                     </CardFooter>

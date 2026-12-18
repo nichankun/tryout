@@ -43,7 +43,7 @@ export const TryoutHeader = React.memo(({
         return;
       }
 
-      if (delta > 8 && currentY > 48) {
+      if (delta > 8 && currentY > 56) {
         setIsScrolledHidden(true);
         lastScrollYRef.current = currentY;
       } else if (delta < -12) {
@@ -68,57 +68,57 @@ export const TryoutHeader = React.memo(({
   };
 
   return (
-    <header
-      className={`sticky top-0 z-50 w-full pointer-events-none transition-[height] duration-200 motion-reduce:transition-none ${
-        isPinnedHidden ? "h-0 overflow-visible" : "h-11"
-      }`}
-    >
-      {/* Latar penuh solid (hilang saat disembunyikan agar tidak menutupi teks soal) */}
+    <header className="sticky top-0 z-50 h-12 w-full pointer-events-none">
+      {/* Bar penuh yang sembunyi mulus saat scroll atau diminimalkan */}
       <div
         aria-hidden="true"
-        className={`absolute inset-x-0 top-0 h-11 border-b border-sky-100 bg-background shadow-xs transition-all duration-200 motion-reduce:transition-none ${
+        className={`absolute inset-x-0 top-0 h-12 border-b border-sky-100 bg-white/95 backdrop-blur transition-all duration-200 motion-reduce:transition-none ${
           isCompactFloating
             ? "-translate-y-full opacity-0 pointer-events-none"
             : "translate-y-0 opacity-100 pointer-events-auto"
         }`}
       />
 
-      <div className="container relative mx-auto flex h-11 items-center justify-between gap-2 px-3 md:gap-4 md:px-6">
+      <div className="relative mx-auto flex h-12 max-w-7xl items-center justify-between gap-2 px-3 md:gap-4 md:px-6">
         {/* Identitas ujian ringkas 1 baris */}
         <div
-          className={`flex min-w-0 items-center gap-2 transition-all duration-200 motion-reduce:transition-none ${
+          className={`flex min-w-0 items-center gap-2.5 transition-all duration-200 motion-reduce:transition-none ${
             isCompactFloating
               ? "-translate-y-full opacity-0 pointer-events-none"
               : "translate-y-0 opacity-100 pointer-events-auto"
           }`}
         >
-          <div className="shrink-0 rounded-md bg-[#269DD8] px-2 py-0.5 text-xs font-semibold text-white">
+          <span className="shrink-0 rounded-md bg-[#269DD8]/12 px-2 py-0.5 text-[11px] font-bold tracking-wide text-[#1270A0]">
             {TEXT_CONTENT.headerBadge}
-          </div>
+          </span>
           <div className="hidden min-w-0 items-center gap-2 sm:flex">
-            <h1 className="truncate text-xs font-semibold text-foreground md:text-sm">
+            <h1 className="truncate text-xs font-semibold text-slate-800 md:text-sm">
               {TEXT_CONTENT.headerTitle}
             </h1>
-            <span className="hidden text-xs text-border md:inline" aria-hidden="true">|</span>
-            <span className="hidden shrink-0 text-xs text-muted-foreground md:inline">
-              {TEXT_CONTENT.headerSubtitle} {packageTitle}
+            <span className="hidden text-xs text-slate-300 md:inline" aria-hidden="true">·</span>
+            <span className="hidden shrink-0 text-xs font-medium text-slate-500 md:inline">
+              {packageTitle}
             </span>
           </div>
         </div>
 
-        {/* Timer persisten + pemicu peta soal mobile + tombol ringkas header */}
+        {/* Kapsul timer persisten ketika header tersembunyi */}
         <div
-          className={`pointer-events-auto flex shrink-0 items-center gap-1.5 transition-all duration-200 motion-reduce:transition-none ${
+          className={`pointer-events-auto flex shrink-0 items-center transition-all duration-200 motion-reduce:transition-none ${
             isCompactFloating
-              ? "mt-1 rounded-full border border-sky-200 bg-background/95 px-2 py-1 shadow-md"
-              : ""
+              ? "gap-1 rounded-full border border-sky-200/90 bg-white/95 p-1 shadow-[0_8px_24px_-10px_rgba(18,112,160,0.28)] backdrop-blur"
+              : "gap-1.5"
           }`}
         >
           <SheetTrigger asChild>
             <Button
               type="button"
               variant="outline"
-              className="h-7 shrink-0 gap-1 rounded-md border-sky-200 px-2 text-[11px] font-semibold text-[#1270A0] hover:bg-sky-50 hover:text-[#1270A0] lg:hidden"
+              className={`h-7 shrink-0 gap-1 px-2 text-[11px] font-semibold text-[#1270A0] hover:bg-sky-50 hover:text-[#1270A0] lg:hidden ${
+                isCompactFloating
+                  ? "rounded-full border-0 bg-[#F7FBFE]"
+                  : "rounded-lg border-sky-200 bg-white"
+              }`}
               aria-label={`Buka navigasi soal. Soal ${currentQuestionNumber} dari ${totalQuestions} sedang dibuka.`}
             >
               <LayoutGrid className="size-3.5" aria-hidden="true" />
@@ -129,7 +129,12 @@ export const TryoutHeader = React.memo(({
             </Button>
           </SheetTrigger>
 
-          <ExamTimer initialTimeLeft={initialTime} onExpire={onAutoSubmit} isDisabled={isPending} />
+          <ExamTimer
+            initialTimeLeft={initialTime}
+            onExpire={onAutoSubmit}
+            isDisabled={isPending}
+            compact={isCompactFloating}
+          />
 
           <Tooltip>
             <TooltipTrigger asChild>
@@ -140,7 +145,9 @@ export const TryoutHeader = React.memo(({
                 onClick={handleToggleHeader}
                 aria-label={isCompactFloating ? "Tampilkan header ujian" : "Sembunyikan header agar jarak pandang lebih luas"}
                 aria-expanded={!isCompactFloating}
-                className="rounded-md text-muted-foreground hover:bg-sky-50 hover:text-[#1270A0]"
+                className={`text-slate-400 hover:bg-sky-50 hover:text-[#1270A0] ${
+                  isCompactFloating ? "size-7 rounded-full" : "rounded-lg"
+                }`}
               >
                 {isCompactFloating ? (
                   <ChevronDown className="size-4" aria-hidden="true" />

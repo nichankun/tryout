@@ -99,35 +99,35 @@ export function OrderStatus({ orderId, packageId, initialOrder }: OrderStatusPro
           : "Halaman ini akan memperbarui status secara otomatis setelah Midtrans mengonfirmasi transaksi.";
 
   return (
-    <Card className="mx-auto w-full max-w-xl border-border shadow-sm">
-      <CardHeader className="text-center">
-        <div className={`mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full ${hasAccess ? "bg-emerald-100 text-emerald-700" : isClosed ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
-          {hasAccess ? <CheckCircle2 className="h-7 w-7" /> : isClosed ? <AlertCircle className="h-7 w-7" /> : <Loader2 className="h-7 w-7 animate-spin" />}
+    <Card className="mx-auto w-full max-w-xl gap-0 rounded-2xl border border-sky-100 bg-white p-0 shadow-[0_12px_32px_-24px_rgba(18,112,160,0.2)] ring-0">
+      <CardHeader className="px-6 pb-4 pt-6 text-center">
+        <div className={`mx-auto mb-3 flex size-14 items-center justify-center rounded-2xl ${hasAccess ? "bg-teal-50 text-teal-600" : isClosed ? "bg-rose-50 text-rose-600" : "bg-amber-50 text-amber-600"}`}>
+          {hasAccess ? <CheckCircle2 className="size-7" /> : isClosed ? <AlertCircle className="size-7" /> : <Loader2 className="size-7 animate-spin" />}
         </div>
-        <CardTitle>{statusTitle}</CardTitle>
-        <p className="text-sm text-muted-foreground">{statusDescription}</p>
+        <CardTitle className="text-lg font-semibold text-slate-800">{statusTitle}</CardTitle>
+        <p className="mt-1 text-sm text-slate-500">{statusDescription}</p>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <dl className="space-y-2 rounded-xl bg-muted/40 p-4 text-sm">
-          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Paket</dt><dd className="text-right font-medium">{order.packageTitle}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Nominal</dt><dd className="font-semibold">{formatter.format(order.amount)}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Order ID</dt><dd className="font-mono text-xs">{order.id}</dd></div>
+      <CardContent className="space-y-4 px-6 pb-6">
+        <dl className="space-y-2.5 rounded-xl border border-sky-100 bg-[#F7FBFE] p-4 text-sm">
+          <div className="flex justify-between gap-4"><dt className="text-slate-500">Paket</dt><dd className="text-right font-semibold text-slate-800">{order.packageTitle}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-slate-500">Nominal</dt><dd className="font-mono font-bold tabular-nums text-slate-800">{formatter.format(order.amount)}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-slate-500">Order ID</dt><dd className="font-mono text-xs text-slate-600">{order.id}</dd></div>
         </dl>
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
         <div className="flex flex-col gap-2 sm:flex-row">
           {hasAccess ? (
-            <Button asChild className="flex-1"><Link href={`/tryout/${packageId}`}>Mulai tryout</Link></Button>
+            <Button asChild className="h-10 flex-1 rounded-xl bg-[#269DD8] font-semibold text-white hover:bg-[#1A8CC8]"><Link href={`/tryout/${packageId}`}>Mulai tryout</Link></Button>
           ) : isFailed ? (
-            <Button asChild className="flex-1"><Link href={`/checkout/${packageId}`}>Coba bayar lagi</Link></Button>
+            <Button asChild className="h-10 flex-1 rounded-xl bg-[#269DD8] font-semibold text-white hover:bg-[#1A8CC8]"><Link href={`/checkout/${packageId}`}>Coba bayar lagi</Link></Button>
           ) : isDisputed ? (
-            <Button asChild variant="outline" className="flex-1"><Link href="/bantuan">Hubungi bantuan</Link></Button>
+            <Button asChild variant="outline" className="h-10 flex-1 rounded-xl border-sky-200 text-[#1270A0] hover:bg-[#269DD8]/8"><Link href="/bantuan">Hubungi bantuan</Link></Button>
           ) : (
-            <Button onClick={() => void checkStatus(true)} disabled={isChecking} variant="outline" className="flex-1">
-              {isChecking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+            <Button onClick={() => void checkStatus(true)} disabled={isChecking} variant="outline" className="h-10 flex-1 rounded-xl border-sky-200 text-[#1270A0] hover:bg-[#269DD8]/8">
+              {isChecking ? <Loader2 className="mr-2 size-4 animate-spin" /> : <RefreshCw className="mr-2 size-4" />}
               Periksa status
             </Button>
           )}
-          <Button asChild variant="ghost" className="flex-1"><Link href="/dashboard">Kembali ke daftar paket</Link></Button>
+          <Button asChild variant="ghost" className="h-10 flex-1 rounded-xl text-slate-600 hover:bg-[#F7FBFE] hover:text-[#1270A0]"><Link href="/dashboard/paket">Kembali ke paket</Link></Button>
         </div>
       </CardContent>
     </Card>

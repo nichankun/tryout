@@ -1,4 +1,4 @@
-import { asc, count, desc, eq, inArray, or } from "drizzle-orm";
+import { asc, count, desc, eq, inArray, max, or } from "drizzle-orm";
 import { db } from "@/db";
 import { questions, tryoutHistories, tryoutPackages, userAccess } from "@/db/database/schema";
 import { isAdminUser } from "@/lib/authz";
@@ -20,7 +20,7 @@ export async function getDashboardTryoutData(userId: string) {
       )
     : eq(tryoutPackages.isActive, true);
 
-  const [packages, questionCounts] = await Promise.all([
+  const [packages, questionCounts, bestScores] = await Promise.all([
     db.query.tryoutPackages.findMany({
       where: packageVisibility,
       orderBy: [asc(tryoutPackages.id)],
@@ -46,9 +46,18 @@ export async function getDashboardTryoutData(userId: string) {
       .select({ packageId: questions.packageId, total: count() })
       .from(questions)
       .groupBy(questions.packageId),
+    db
+      .select({
+        packageId: tryoutHistories.packageId,
+        bestScore: max(tryoutHistories.totalSkor),
+      })
+      .from(tryoutHistories)
+      .where(eq(tryoutHistories.userId, userId))
+      .groupBy(tryoutHistories.packageId),
   ]);
 
   const questionCountByPackage = new Map(questionCounts.map((item) => [item.packageId, item.total]));
+  const bestScoreByPackage = new Map(bestScores.map((item) => [item.packageId, item.bestScore ?? 0]));
   const durationMinutes = Math.round(TIMER_CONFIG.durationSeconds / 60);
   const volumes = packages
     .filter((pkg) => (questionCountByPackage.get(pkg.id) ?? 0) > 0)
@@ -62,6 +71,7 @@ export async function getDashboardTryoutData(userId: string) {
       isUnlocked: isAdmin || unlockedIds.has(pkg.id),
       isAvailable: true,
       lastHistory: pkg.histories[0] ?? null,
+      bestScore: pkg.histories[0] ? (bestScoreByPackage.get(pkg.id) ?? pkg.histories[0].totalSkor) : null,
     }));
 
   const recentHistory = volumes

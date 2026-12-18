@@ -197,7 +197,7 @@ export function CheckoutForm({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {midtransClientKey && (
         <Script
           src={midtransIsProduction
@@ -214,13 +214,13 @@ export function CheckoutForm({
       )}
 
       {/* SEKSI PILIHAN KARTU METODE PEMBAYARAN */}
-      <Card className="rounded-2xl border-border bg-card shadow-sm">
-        <CardContent className="p-6 space-y-4">
-          <h2 className="text-lg font-bold text-foreground">
+      <Card className="gap-0 rounded-2xl border border-sky-100 bg-white p-0 shadow-[0_12px_32px_-24px_rgba(18,112,160,0.2)] ring-0">
+        <CardContent className="space-y-3.5 p-5 sm:p-6">
+          <h2 className="text-sm font-bold text-slate-800">
             {TEXT_CONTENT.paymentSectionTitle}
           </h2>
           <div
-            className="grid grid-cols-3 gap-3"
+            className="grid grid-cols-3 gap-2.5 sm:gap-3"
             role="radiogroup"
             aria-label="Pilih metode pembayaran"
           >
@@ -234,13 +234,13 @@ export function CheckoutForm({
                   aria-checked={isActive}
                   disabled={isLoading}
                   onClick={() => setSelectedMethod(key)}
-                  className={`flex flex-col items-center py-4 gap-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
+                  className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border py-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#269DD8]
                     ${isActive
-                      ? "border-primary bg-purple-50 text-primary"
-                      : "border-border bg-card text-muted-foreground hover:border-purple-200 hover:bg-purple-50/50"
+                      ? "border-[#269DD8] bg-[#269DD8]/10 text-[#1270A0] ring-1 ring-[#269DD8]/25"
+                      : "border-sky-100 bg-[#F7FBFE] text-slate-600 hover:border-sky-200 hover:bg-white"
                     }`}
                 >
-                  <Icon className={`w-6 h-6 ${isActive ? "text-primary" : "text-muted-foreground"}`} aria-hidden />
+                  <Icon className={`size-5 ${isActive ? "text-[#269DD8]" : "text-slate-400"}`} aria-hidden />
                   {label}
                 </button>
               );
@@ -250,9 +250,9 @@ export function CheckoutForm({
       </Card>
 
       {/* SEKSI SUBMIT DATA DIRI INVOICE */}
-      <Card className="rounded-2xl border-border bg-card shadow-sm">
-        <CardContent className="p-6">
-          <h2 className="text-lg font-bold text-foreground mb-4">
+      <Card className="gap-0 rounded-2xl border border-sky-100 bg-white p-0 shadow-[0_12px_32px_-24px_rgba(18,112,160,0.2)] ring-0">
+        <CardContent className="p-5 sm:p-6">
+          <h2 className="mb-4 text-sm font-bold text-slate-800">
             {TEXT_CONTENT.invoiceSectionTitle}
           </h2>
 
@@ -260,7 +260,7 @@ export function CheckoutForm({
 
             {/* Input Komponen: Nama */}
             <div className="space-y-1.5">
-              <Label htmlFor="name">{TEXT_CONTENT.labelName}</Label>
+              <Label htmlFor="name" className="text-xs font-semibold text-slate-700">{TEXT_CONTENT.labelName}</Label>
               <Input
                 ref={nameRef}
                 id="name"
@@ -271,16 +271,16 @@ export function CheckoutForm({
                 required
                 disabled={isLoading}
                 aria-describedby={fieldErrors.name ? "name-error" : undefined}
-                className={`h-11 rounded-xl ${fieldErrors.name ? "border-red-400 focus-visible:ring-red-400" : ""}`}
+                className={`h-10 rounded-xl border-sky-100 bg-[#F7FBFE] text-sm shadow-none focus-visible:border-[#269DD8] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#269DD8]/20 ${fieldErrors.name ? "border-rose-400 focus-visible:ring-rose-400" : ""}`}
               />
               {fieldErrors.name && (
-                <p id="name-error" role="alert" className="text-xs text-red-600 font-medium">{fieldErrors.name}</p>
+                <p id="name-error" role="alert" className="text-xs font-medium text-rose-600">{fieldErrors.name}</p>
               )}
             </div>
 
             {/* Input Komponen: Email */}
             <div className="space-y-1.5">
-              <Label htmlFor="email">{TEXT_CONTENT.labelEmail}</Label>
+              <Label htmlFor="email" className="text-xs font-semibold text-slate-700">{TEXT_CONTENT.labelEmail}</Label>
               <Input
                 id="email"
                 name="email"
@@ -291,18 +291,18 @@ export function CheckoutForm({
                 required
                 disabled={isLoading}
                 aria-describedby={fieldErrors.email ? "email-error" : undefined}
-                className={`h-11 rounded-xl ${fieldErrors.email ? "border-red-400 focus-visible:ring-red-400" : ""}`}
+                className={`h-10 rounded-xl border-sky-100 bg-[#F7FBFE] text-sm shadow-none focus-visible:border-[#269DD8] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#269DD8]/20 ${fieldErrors.email ? "border-rose-400 focus-visible:ring-rose-400" : ""}`}
               />
               {fieldErrors.email && (
-                <p id="email-error" role="alert" className="text-xs text-red-600 font-medium">{fieldErrors.email}</p>
+                <p id="email-error" role="alert" className="text-xs font-medium text-rose-600">{fieldErrors.email}</p>
               )}
             </div>
 
             {/* Input Komponen: Nomor HP */}
             <div className="space-y-1.5">
-              <Label htmlFor="phone">
+              <Label htmlFor="phone" className="text-xs font-semibold text-slate-700">
                 {TEXT_CONTENT.labelPhone}{" "}
-                <span className="text-muted-foreground font-normal text-xs">{TEXT_CONTENT.phoneOptionalHint}</span>
+                <span className="text-xs font-normal text-slate-400">{TEXT_CONTENT.phoneOptionalHint}</span>
               </Label>
               <Input
                 id="phone"
@@ -312,10 +312,10 @@ export function CheckoutForm({
                 autoComplete="tel"
                 disabled={isLoading}
                 aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
-                className={`h-11 rounded-xl ${fieldErrors.phone ? "border-red-400 focus-visible:ring-red-400" : ""}`}
+                className={`h-10 rounded-xl border-sky-100 bg-[#F7FBFE] text-sm shadow-none focus-visible:border-[#269DD8] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#269DD8]/20 ${fieldErrors.phone ? "border-rose-400 focus-visible:ring-rose-400" : ""}`}
               />
               {fieldErrors.phone && (
-                <p id="phone-error" role="alert" className="text-xs text-red-600 font-medium">{fieldErrors.phone}</p>
+                <p id="phone-error" role="alert" className="text-xs font-medium text-rose-600">{fieldErrors.phone}</p>
               )}
             </div>
 
@@ -324,7 +324,7 @@ export function CheckoutForm({
               <div
                 role="alert"
                 aria-live="assertive"
-                className="text-sm text-red-600 bg-red-50 border border-red-200 px-4 py-3 rounded-xl font-medium"
+                className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 sm:text-sm"
               >
                 {error ?? TEXT_CONTENT.paymentUnavailable}
               </div>
@@ -335,34 +335,34 @@ export function CheckoutForm({
               type="submit"
               disabled={isLoading || !midtransClientKey || !isSnapReady}
               aria-busy={isLoading || (Boolean(midtransClientKey) && !isSnapReady)}
-              className="w-full h-12 text-base font-bold rounded-xl gap-2 cursor-pointer"
+              className="h-11 w-full cursor-pointer gap-2 rounded-xl bg-[#269DD8] text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-[#1A8CC8] active:bg-[#1270A0]"
             >
               {isLoading || (Boolean(midtransClientKey) && !isSnapReady) ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                   {isLoading ? TEXT_CONTENT.btnProcessing : TEXT_CONTENT.btnLoadingPayment}
                 </>
               ) : (
                 <>
-                  <ShieldCheck className="w-4 h-4" aria-hidden />
+                  <ShieldCheck className="h-4 w-4" aria-hidden />
                   {TEXT_CONTENT.btnPayPrefix} {total.toLocaleString("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 })}
                 </>
               )}
             </Button>
 
             {/* Teks Informasi Hukum / Persetujuan Aturan */}
-            <p className="text-xs text-center text-muted-foreground leading-relaxed">
+            <p className="text-center text-xs leading-relaxed text-slate-400">
               {TEXT_CONTENT.termsAgreementPrefix}{" "}
               <Link
                 href={API_ROUTES.termsAndConditions}
-                className="underline underline-offset-2 hover:text-foreground transition-colors"
+                className="underline underline-offset-2 transition-colors hover:text-slate-700"
               >
                 {TEXT_CONTENT.termsLinkText}
               </Link>{" "}
-              {TEXT_CONTENT.termsAgreementSuffix}
-            </p>
-            <p className="text-center text-xs text-muted-foreground">
-              Baca juga <Link href={API_ROUTES.privacyPolicy} className="underline underline-offset-2">Kebijakan Privasi</Link>.
+              {TEXT_CONTENT.termsAgreementSuffix}{" "}
+              <Link href={API_ROUTES.privacyPolicy} className="underline underline-offset-2 transition-colors hover:text-slate-700">
+                Kebijakan Privasi
+              </Link>.
             </p>
           </form>
         </CardContent>

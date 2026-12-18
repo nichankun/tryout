@@ -9,6 +9,7 @@ import type { AnswerStatus, Question, UserAnswer } from "@/types/tryout";
 import { TryoutHeader } from "@/components/tryout/tryout-header";
 import { TryoutPauseOverlay } from "@/components/tryout/tryout-pause-overlay";
 import { TryoutMain } from "@/components/tryout/tryout-main";
+import TryoutLoading from "./loading";
 
 type ChoiceKey = "A" | "B" | "C" | "D" | "E";
 
@@ -272,10 +273,10 @@ export default function TryoutClient({ volumeId, packageTitle, questions }: Tryo
 
   const currentAnswer = answers[activeId];
   const getNavStyle = useCallback((questionId: number) => {
-    if (questionId === activeId) return "bg-[#269DD8] text-white ring-2 ring-[#1270A0]/40 ring-offset-1";
+    if (questionId === activeId) return "bg-[#269DD8] text-white ring-2 ring-[#269DD8]/35 ring-offset-1";
     const status = answers[questionId]?.status;
-    if (status === "answered") return "bg-green-600 text-white border border-green-600 hover:bg-green-700";
-    if (status === "flagged") return "bg-red-600 text-white border border-red-600 hover:bg-red-700";
+    if (status === "answered") return "bg-teal-600 text-white border border-teal-600 hover:bg-teal-700";
+    if (status === "flagged") return "bg-amber-500 text-white border border-amber-500 hover:bg-amber-600";
     return "bg-white text-slate-600 border border-sky-100 hover:border-[#269DD8]/50 hover:text-[#1270A0]";
   }, [activeId, answers]);
   const getNavLabel = useCallback((questionId: number) => {
@@ -294,21 +295,21 @@ export default function TryoutClient({ volumeId, packageTitle, questions }: Tryo
     };
 
     return (
-      <div className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-4 px-6 text-center">
-        <p role="alert" className="text-sm text-destructive">{loadError}</p>
-        <Button onClick={retryStartAttempt} className="bg-[#269DD8] text-white hover:bg-[#1A8CC8]">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#F4F9FD] px-6 text-center">
+        <p role="alert" className="max-w-md text-sm font-medium text-rose-600">{loadError}</p>
+        <Button onClick={retryStartAttempt} className="rounded-xl bg-[#269DD8] px-5 text-white hover:bg-[#1A8CC8]">
           Coba lagi
         </Button>
       </div>
     );
   }
 
-  if (initialTime === null || !attemptId) return null;
+  if (initialTime === null || !attemptId) return <TryoutLoading />;
 
   return (
     <TooltipProvider>
       <Sheet>
-        <div className="relative flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
+        <div className="relative flex min-h-screen flex-col bg-[#F4F9FD] font-sans text-slate-800 antialiased">
           <TryoutPauseOverlay isPaused={isPaused} pauseReason={pauseReason} onResume={() => setIsPaused(false)} />
 
           <TryoutHeader

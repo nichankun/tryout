@@ -47,19 +47,11 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-full bg-[#F4F9FD]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
         <header>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-[-0.025em] text-slate-800 sm:text-[1.75rem]">
-              Halo, {firstName}
-            </h1>
-            <Badge className="h-6 rounded-full border-0 bg-[#269DD8]/12 px-2.5 text-[11px] font-bold tracking-wide text-[#1270A0] hover:bg-[#269DD8]/12">
-              SKD CPNS
-            </Badge>
-          </div>
-          <p className="mt-1 text-sm text-slate-500">
-            Siap melanjutkan persiapan simulasi CAT hari ini?
-          </p>
+          <h1 className="text-lg font-semibold tracking-[-0.015em] text-slate-800 sm:text-xl">
+            Halo, {firstName}
+          </h1>
         </header>
 
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4" aria-label="Ringkasan akun">
